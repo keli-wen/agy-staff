@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createNativeErrorCollector, nativeResult } from '../companion/observation.mjs';
+import { createNativeErrorCollector, nativeResult, hasNativeWarnings } from '../companion/observation.mjs';
 import { sandbox, run, jobIdOf, waitForJob, agyCalls } from './helpers.mjs';
 
 // Field shape measured with real AGY 1.4.12 against a localhost HTTP 400 stub
@@ -47,6 +47,57 @@ test('diagnostics keep recent errors and bound UTF-8 fields without inventing mi
   const invalidReason = nativeResult({ status: 'ERROR', finished_reason: { unexpected: true } });
   assert.equal(invalidReason.finished_reason, undefined);
   assert.match(invalidReason.warnings[0], /Invalid finished_reason/);
+
+  for (const empty of [undefined, null, []]) {
+    const clean = nativeResult({ status: 'SUCCESS', denied_actions: empty }, {}, 0);
+    assert.equal(clean.denied_actions, undefined);
+    assert.equal(clean.warnings, undefined);
+    assert.equal(hasNativeWarnings(clean), false);
+  }
+  const normalized = nativeResult({
+    status: 'SUCCESS',
+    denied_actions: [
+      { action: 'command', display_name: 'Bash' },
+      { action: 'command', display_name: 'Bash' },
+      { action: 'read_file', display_name: 'ReadFile' },
+      { action: 'run_command' },
+      'WriteFile',
+      'Bash',
+    ],
+  }, {}, 0);
+  assert.deepEqual(normalized.denied_actions, ['Bash', 'ReadFile', 'run_command', 'WriteFile']);
+  assert.equal(normalized.warnings, undefined);
+  assert.equal(hasNativeWarnings(normalized), true);
+
+  // Repeated denials of the same tool must deduplicate before hitting the 20-item ceiling.
+  const dedupedBeforeCap = nativeResult({
+    status: 'SUCCESS',
+    denied_actions: [
+      ...Array.from({ length: 25 }, () => ({ action: 'command', display_name: 'Bash' })),
+      { action: 'read_file', display_name: 'ReadFile' },
+    ],
+  }, {}, 0);
+  assert.deepEqual(dedupedBeforeCap.denied_actions, ['Bash', 'ReadFile']);
+  assert.equal(dedupedBeforeCap.warnings, undefined);
+
+  const invalidDenied = nativeResult({ status: 'SUCCESS', denied_actions: 'ReadFile' }, {}, 0);
+  assert.equal(invalidDenied.denied_actions, undefined);
+  assert.match(invalidDenied.warnings[0], /Invalid denied_actions/);
+  assert.equal(hasNativeWarnings(invalidDenied), true);
+
+  const boundedDenied = nativeResult({
+    status: 'SUCCESS',
+    denied_actions: [
+      { unknown: true },
+      { display_name: 'x'.repeat(300) },
+      ...Array.from({ length: 25 }, (_, i) => ({ action: `tool_${i}` })),
+    ],
+  }, {}, 0);
+  assert.equal(boundedDenied.denied_actions.length, 20);
+  assert.ok(Buffer.byteLength(boundedDenied.denied_actions[0]) <= 128);
+  assert.ok(boundedDenied.warnings.some((w) => w.includes('Unrecognized denied_actions')));
+  assert.ok(boundedDenied.warnings.some((w) => w.includes('denied_actions entry truncated')));
+  assert.ok(boundedDenied.warnings.some((w) => w.includes('Additional denied_actions omitted')));
 });
 
 test('foreground preserves partial answers and distinguishes termination reasons; normal and old-version runs stay quiet without version probes', async () => {

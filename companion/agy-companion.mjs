@@ -305,9 +305,9 @@ const EVIDENCE_DENYLIST = [
   'command(gh release delete)',
 ];
 
-// ~800KB task-text ceiling; macOS ARG_MAX is ~1MB (argv + env) and the prompt
+// ~200KB task-text ceiling; macOS ARG_MAX is ~1MB and the prompt
 // travels as a single argv entry.
-const MAX_INLINE_BYTES = 800 * 1024;
+const MAX_INLINE_BYTES = 200 * 1024;
 const MAX_DIRTY_STATUS_LINES = 100;
 const MAX_DIRTY_STATUS_BYTES = 16 * 1024;
 
@@ -956,12 +956,6 @@ function isResponseTimeout(payload, native) {
     (status === 'ERROR' && /^timeout waiting for response[.!]?$/i.test(String(payload.error || '').trim()));
 }
 
-/** Names of tool calls agy auto-denied in headless mode ('' when none). */
-function deniedActionsOf(payload) {
-  const list = Array.isArray(payload.denied_actions) ? payload.denied_actions : [];
-  return list.map((d) => d?.display_name || d?.action).filter(Boolean).join(', ');
-}
-
 /** Triage the agy result into distinct classes with distinct guidance
  *  (never cross-suggested), or return the response text on success.
  *  1. status ERROR / nonzero exit, but response text came back
@@ -978,6 +972,8 @@ function deniedActionsOf(payload) {
 function triageResult({ payload, stderr, exit, agy }, mode, profile, profileSource, requestedModel, jobId = null, { allowModelFallback = false } = {}) {
   const status = (payload.status || '').toUpperCase();
   const response = (payload.response || '').trim();
+  const denied = agy?.denied_actions?.join(', ') || '';
+  const deniedNote = denied ? `agy auto-denied tool call(s): ${denied}.` : '';
   const convNote = payload.conversation_id
     ? `\nConversation id (you can still continue it${jobId ? ` with \`continue --job ${jobId}\`` : ''}): ${payload.conversation_id}`
     : '';
@@ -995,6 +991,7 @@ function triageResult({ payload, stderr, exit, agy }, mode, profile, profileSour
       process.stderr.write(
         `agy-staff warning: agy reported status ${payload.status || 'unknown'} (exit ${exit}) ` +
           'but returned response text — delivering it for assessment.\n' +
+          (deniedNote ? `${deniedNote}\n` : '') +
           (payload.error ? `agy error: ${payload.error}\n` : '') +
           (stderr ? `agy stderr: ${stderr}\n` : '')
       );
@@ -1011,6 +1008,7 @@ function triageResult({ payload, stderr, exit, agy }, mode, profile, profileSour
     }
 
     let msg = `agy reported an error (status ${payload.status || 'unknown'}, exit ${exit}).`;
+    if (deniedNote) msg += `\n${deniedNote}`;
     if (payload.error) msg += `\nagy error: ${payload.error}`;
     if (stderr) msg += `\nagy stderr: ${stderr}`;
     const hints = [];
@@ -1031,7 +1029,6 @@ function triageResult({ payload, stderr, exit, agy }, mode, profile, profileSour
 
   // agy keeps status SUCCESS / exit 0 even when headless mode auto-denied a
   // tool call; the denial is only visible in payload.denied_actions.
-  const denied = deniedActionsOf(payload);
   if (response) {
     if (denied) {
       process.stderr.write(
@@ -1045,14 +1042,16 @@ function triageResult({ payload, stderr, exit, agy }, mode, profile, profileSour
   // status SUCCESS but nothing came back
   if (mode === 'ask') {
     die(
-      'unexpected: agy returned success with an empty answer, but ask uses no tools, so this cannot be a ' +
-        'permission denial. Please report it (include the agy stderr below if any).' +
+      (denied
+        ? `unexpected: agy returned success with an empty answer and auto-denied tool call(s): ${denied}.`
+        : 'unexpected: agy returned success with an empty answer, but ask uses no tools, so this cannot be a ' +
+          'permission denial. Please report it (include the agy stderr below if any).') +
         (stderr ? `\n\nagy stderr:\n${stderr}` : '') +
         convNote
     );
   }
   let msg = 'agy returned an empty response (status SUCCESS but no content).';
-  if (denied) msg += `\nagy auto-denied tool call(s): ${denied}.`;
+  if (deniedNote) msg += `\n${deniedNote}`;
   if (profile === 'restricted') {
     const cause =
       profileSource === 'project'

@@ -10,6 +10,8 @@
  */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { sandbox, run, jobIdOf, jobLog, waitForJob, agyCalls } from './helpers.mjs';
 
 const CATALOG_WITHOUT_HYDROGEN = [
@@ -248,5 +250,82 @@ describe('denied_actions: headless auto-denial hidden behind status SUCCESS', ()
     const res = run(sb, ['result', id]);
     assert.match(res.stdout, /agy returned an empty response/);
     assert.match(res.stdout, /agy auto-denied tool call\(s\): ReadFile\./);
+  });
+
+  test('background non-empty response + denied_actions: retains events and replays warning on wait/result/observe', async () => {
+    const sb = sandbox('triage-denied-bg');
+    const started = run(sb, ['research', '--restricted', '--prompt', 'inspect repo'], {
+      FAKE_AGY_RESPONSE: 'partial research answer',
+      FAKE_AGY_DENIED: DENIED,
+    });
+    assert.equal(started.code, 0, started.stderr);
+    const id = jobIdOf(started.stdout);
+    assert.equal(await waitForJob(sb, id), 'done');
+
+    const job = JSON.parse(run(sb, ['status', id]).stdout);
+    assert.equal(job.warnings, true);
+    assert.deepEqual(job.agy.denied_actions, ['ReadFile']);
+    assert.equal(fs.existsSync(job.events_file), true, 'raw events must be retained when tool calls were denied');
+
+    for (const command of ['wait', 'result']) {
+      const r = run(sb, [command, id]);
+      assert.equal(r.code, 0, `${r.stdout}${r.stderr}`);
+      assert.match(r.stdout, /partial research answer/);
+      assert.doesNotMatch(r.stdout, /auto-denied|native_result/, 'warnings must not pollute the deliverable');
+      assert.match(r.stderr, /auto-denied tool call\(s\) \[ReadFile\]/);
+      assert.match(r.stderr, /"denied_actions":\["ReadFile"\]/);
+    }
+
+    const observed = run(sb, ['observe', id]);
+    assert.equal(observed.code, 0, observed.stderr);
+    assert.equal(observed.stderr, '');
+    assert.deepEqual(JSON.parse(observed.stdout).agy.denied_actions, ['ReadFile']);
+    assert.ok(Buffer.byteLength(observed.stdout) <= 8192);
+
+    // Publish-before-registry race: terminal sidecar must still propagate warnings & denied_actions.
+    const stateFile = path.join(sb.repo, '.agy-staff', 'state.json');
+    const state = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+    state.jobs[0].status = 'running';
+    delete state.jobs[0].warnings;
+    delete state.jobs[0].agy;
+    fs.writeFileSync(stateFile, JSON.stringify(state));
+
+    assert.deepEqual(JSON.parse(run(sb, ['observe', id]).stdout).agy.denied_actions, ['ReadFile']);
+    const raced = run(sb, ['result', id]);
+    assert.match(raced.stderr, /auto-denied tool call\(s\) \[ReadFile\]/);
+    assert.match(raced.stderr, /"denied_actions":\["ReadFile"\]/);
+  });
+
+  test('background empty denied_actions array stays warning-free and cleans up raw events', async () => {
+    const sb = sandbox('triage-denied-bg-empty-arr');
+    const started = run(sb, ['research', '--prompt', 'inspect repo'], {
+      FAKE_AGY_RESPONSE: 'complete answer',
+      FAKE_AGY_DENIED: '[]',
+    });
+    assert.equal(started.code, 0, started.stderr);
+    const id = jobIdOf(started.stdout);
+    assert.equal(await waitForJob(sb, id), 'done');
+
+    const job = JSON.parse(run(sb, ['status', id]).stdout);
+    assert.equal(job.warnings, false);
+    assert.equal(job.agy.denied_actions, undefined);
+    assert.equal(fs.existsSync(job.events_file), false);
+
+    const collected = run(sb, ['wait', id]);
+    assert.equal(collected.code, 0);
+    assert.equal(collected.stderr, '');
+  });
+
+  test('non-SUCCESS status + non-empty response + denied_actions surfaces denied tools on stderr', () => {
+    const sb = sandbox('triage-denied-error-partial');
+    const r = run(sb, ['ask', '--prompt', 'a question'], {
+      FAKE_AGY_STATUS: 'ERROR',
+      FAKE_AGY_RESPONSE: 'partial answer',
+      FAKE_AGY_DENIED: DENIED,
+    });
+    assert.equal(r.code, 0, `${r.stdout}${r.stderr}`);
+    assert.match(r.stdout, /partial answer/);
+    assert.match(r.stderr, /agy auto-denied tool call\(s\): ReadFile/);
+    assert.match(r.stderr, /"denied_actions":\["ReadFile"\]/);
   });
 });
