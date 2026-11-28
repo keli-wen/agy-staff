@@ -148,6 +148,7 @@ export function createParser(onEvent, onWarning, maxRecord = 8 * 1024 * 1024) {
 
 const MAX_ERROR_LINE = 64 * 1024;
 const MAX_ERRORS = 3;
+const MAX_DENIED_ACTIONS = 20;
 const FINISHED_REASONS = new Set(['print_timeout', 'interrupted', 'error']);
 
 /** Parse stderr before its display tail is truncated. Keep bounded, typed fields
@@ -212,6 +213,34 @@ export function createNativeErrorCollector() {
   };
 }
 
+function deniedActionLabel(item) {
+  if (typeof item === 'string') return item.trim();
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return '';
+  for (const key of ['display_name', 'action']) {
+    if (typeof item[key] === 'string' && item[key].trim()) return item[key].trim();
+  }
+  return '';
+}
+
+function normalizeDeniedActions(raw, warnings) {
+  if (raw == null) return null;
+  const warn = (message) => { if (!warnings.includes(message)) warnings.push(message); };
+  if (!Array.isArray(raw)) { warn('Invalid denied_actions; see original result.'); return null; }
+  const out = [];
+  const seen = new Set();
+  for (const item of raw) {
+    const label = deniedActionLabel(item);
+    if (!label) { warn('Unrecognized denied_actions entry; see original result.'); continue; }
+    const bounded = excerpt(label, 128);
+    if (seen.has(bounded.text)) continue;
+    if (out.length >= MAX_DENIED_ACTIONS) { warn('Additional denied_actions omitted; see original result.'); break; }
+    seen.add(bounded.text);
+    out.push(bounded.text);
+    if (bounded.truncated) warn('denied_actions entry truncated; see original result.');
+  }
+  return out.length ? out : null;
+}
+
 export function nativeResult(payload, diagnostic = {}, exitCode = null) {
   const out = { ...diagnostic, exit_code: exitCode };
   const warnings = [...(diagnostic.warnings || [])];
@@ -224,10 +253,12 @@ export function nativeResult(payload, diagnostic = {}, exitCode = null) {
       if (!FINISHED_REASONS.has(payload.finished_reason)) warnings.push('Unknown finished_reason; see original result.');
     } else warnings.push('Invalid finished_reason; falling back to legacy result handling.');
   }
+  const deniedActions = normalizeDeniedActions(payload?.denied_actions, warnings);
+  if (deniedActions) out.denied_actions = deniedActions;
   if (warnings.length) out.warnings = warnings;
   return out;
 }
 
 export function hasNativeWarnings(native) {
-  return !!(native?.finished_reason || native?.errors?.length || native?.warnings?.length);
+  return !!(native?.finished_reason || native?.errors?.length || native?.denied_actions?.length || native?.warnings?.length);
 }

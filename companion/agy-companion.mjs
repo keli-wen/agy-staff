@@ -980,6 +980,8 @@ function isResponseTimeout(payload, native) {
 function triageResult({ payload, stderr, exit, agy }, mode, profile, profileSource, requestedModel, jobId = null, { allowModelFallback = false } = {}) {
   const status = (payload.status || '').toUpperCase();
   const response = (payload.response || '').trim();
+  const denied = agy?.denied_actions?.join(', ') || '';
+  const deniedNote = denied ? `agy auto-denied tool call(s): ${denied}.` : '';
   const convNote = payload.conversation_id
     ? `\nConversation id (you can still continue it${jobId ? ` with \`continue --job ${jobId}\`` : ''}): ${payload.conversation_id}`
     : '';
@@ -997,6 +999,7 @@ function triageResult({ payload, stderr, exit, agy }, mode, profile, profileSour
       process.stderr.write(
         `agy-staff warning: agy reported status ${payload.status || 'unknown'} (exit ${exit}) ` +
           'but returned response text — delivering it for assessment.\n' +
+          (deniedNote ? `${deniedNote}\n` : '') +
           (payload.error ? `agy error: ${payload.error}\n` : '') +
           (stderr ? `agy stderr: ${stderr}\n` : '')
       );
@@ -1013,6 +1016,7 @@ function triageResult({ payload, stderr, exit, agy }, mode, profile, profileSour
     }
 
     let msg = `agy reported an error (status ${payload.status || 'unknown'}, exit ${exit}).`;
+    if (deniedNote) msg += `\n${deniedNote}`;
     if (payload.error) msg += `\nagy error: ${payload.error}`;
     if (stderr) msg += `\nagy stderr: ${stderr}`;
     const hints = [];
@@ -1031,18 +1035,31 @@ function triageResult({ payload, stderr, exit, agy }, mode, profile, profileSour
     die(msg + convNote);
   }
 
-  if (response) return response;
+  // agy keeps status SUCCESS / exit 0 even when headless mode auto-denied a
+  // tool call; the denial is only visible in payload.denied_actions.
+  if (response) {
+    if (denied) {
+      process.stderr.write(
+        `agy-staff warning: agy auto-denied tool call(s) [${denied}] in headless mode; ` +
+          'the response may be incomplete — verify it before relying on it.\n'
+      );
+    }
+    return response;
+  }
 
   // status SUCCESS but nothing came back
   if (mode === 'ask') {
     die(
-      'unexpected: agy returned success with an empty answer, but ask uses no tools, so this cannot be a ' +
-        'permission denial. Please report it (include the agy stderr below if any).' +
+      (denied
+        ? `unexpected: agy returned success with an empty answer and auto-denied tool call(s): ${denied}.`
+        : 'unexpected: agy returned success with an empty answer, but ask uses no tools, so this cannot be a ' +
+          'permission denial. Please report it (include the agy stderr below if any).') +
         (stderr ? `\n\nagy stderr:\n${stderr}` : '') +
         convNote
     );
   }
   let msg = 'agy returned an empty response (status SUCCESS but no content).';
+  if (deniedNote) msg += `\n${deniedNote}`;
   if (profile === 'restricted') {
     const cause =
       profileSource === 'project'
