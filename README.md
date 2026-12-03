@@ -14,6 +14,9 @@ Hire Google's Antigravity CLI (`agy`) as a staffer for **Claude Code**, **OpenAI
 
 **[Bench](#-bench--harness--orchestration) · [Install](#install) · [Examples](#cujs) · [Core design](#core-design) · [Build your own](#build-one-for-another-cli) · [Upgrade](#upgrade)**
 
+> [!TIP]
+> <img src="assets/icons/cospan-pixel.svg" width="16" height="16" alt=""> **Need bidirectional orchestration across more harnesses?** `agy-staff` gives you opinionated `agy` personas out of the box (including Pi and OpenCode). If you want symmetric delegation and programmable workflows (`cospan-flow`) across **Antigravity, Codex, Claude Code, DeepSeek Harness, and Grok Build**, see [**cospan**](https://github.com/keli-wen/cospan).
+
 ## What & Why
 
 agy-staff pairs your senior agents with `agy`, which ships <img src="assets/icons/carbon.svg" width="16" height="16" alt=""> **Gemini 4 Carbon**, <img src="assets/icons/argon.svg" width="16" height="16" alt=""> **Gemini 4 Argon**, and fast <img src="assets/icons/hydrogen.svg" width="16" height="16" alt=""> **Gemini 4 Hydrogen**. Two orchestration modes (`lead` and `brain`), five personas (`staffer`, `researcher`, `reviewer` for code **and** plans, `implementer`, `ask`), and a model-facing `jobs` skill. Claude Code uses `/agy:<skill>` and Codex uses `$agy:<skill>`.
@@ -21,8 +24,6 @@ agy-staff pairs your senior agents with `agy`, which ships <img src="assets/icon
 GPT-6.1-Sol is slow even with fast mode on; Claude Code is quicker, but Fable quota is too scarce to spend grinding through every survey and review. agy gives you both a **fast worker** and a **second brain**: **Hydrogen** handles quick second opinions, research, reviews, and scoped implementation off to the side, while **Carbon** and **Argon** are strong enough in design and world knowledge to pair with Astra or Fable as a peer orchestrator — proposing routes from a second model family while your host checks assumptions and delivers.
 
 ![two overloaded senior agents hand the baton to one fast agy worker](assets/why.png)
-
-agy-staff gives you opinionated, task-named skills ready out of the box. If you prefer unopinionated primitives — essentially `staffer` plus `jobs` — for flexible, bidirectional delegation across `agy`, `codex`, `claude`, and `dsh`, see [**cospan**](https://github.com/keli-wen/cospan).
 
 ## <img src="assets/logo/bench.svg" width="32" height="32" alt=""> Bench — Harness & Orchestration
 
@@ -195,7 +196,7 @@ Jobs have a separate execution deadline: default 60 minutes, configurable at lau
 
 ## Build one for another CLI
 
-agy-staff's design is portable: bash plus skills, with no hard dependency on a host, a worker CLI or a runtime library ([**cospan**](https://github.com/keli-wen/cospan) already generalizes its `staffer` and `jobs` primitives across `agy`, `codex`, `claude`, and `dsh`). [docs/DESIGN.md](docs/DESIGN.md) writes the pattern down as best practice. To build a dedicated tool like this for another agent CLI, give your coding agent this prompt:
+agy-staff's design is portable: bash plus skills, with no hard dependency on a host, a worker CLI or a runtime library ([**cospan**](https://github.com/keli-wen/cospan) already generalizes its `staffer` and `jobs` primitives across `agy`, `codex`, `claude`, `dsh`, and `grok` with programmable `cospan-flow` workflows). [docs/DESIGN.md](docs/DESIGN.md) writes the pattern down as best practice. To build a dedicated tool like this for another agent CLI, give your coding agent this prompt:
 
 ```
 Read the raw text of https://raw.githubusercontent.com/keli-wen/agy-staff/master/docs/DESIGN.md
