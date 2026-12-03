@@ -14,6 +14,9 @@
 
 **[评测](#-评测--harness-与编排) · [安装](#安装) · [使用示例](#使用) · [核心设计](#核心设计) · [为其他 CLI 做一个](#为其他-cli-做一个) · [升级](#升级)**
 
+> [!TIP]
+> <img src="assets/icons/cospan-pixel.svg" width="16" height="16" alt=""> **需要多端双向互调或可编程工作流？** `agy-staff` 提供开箱即用的 `agy` 角色分工（含 Pi 与 OpenCode）。如果你希望在 **Antigravity、Codex、Claude Code、DeepSeek Harness 与 Grok Build** 之间双向互相调用并编写跨端工作流（`cospan-flow`），可以直接看 [**cospan**](https://github.com/keli-wen/cospan)。
+
 ## 它适合做什么
 
 agy-staff 把自带 <img src="assets/icons/carbon.svg" width="16" height="16" alt=""> **Gemini 4 Carbon**、<img src="assets/icons/argon.svg" width="16" height="16" alt=""> **Gemini 4 Argon** 与 <img src="assets/icons/hydrogen.svg" width="16" height="16" alt=""> **Gemini 4 Hydrogen** 的 `agy` 接入主力 agent：提供 `lead`、`brain` 两种编排模式，以及 `staffer`（通用）、`researcher`（调研）、`reviewer`（审代码与方案）、`implementer`（编码）、`ask`（简短问答）五种角色，配合 `jobs` 技能管理后台任务。
@@ -21,8 +24,6 @@ agy-staff 把自带 <img src="assets/icons/carbon.svg" width="16" height="16" al
 为什么需要它：GPT-6.1-Sol 开着 fast mode 也慢；Claude Code 快一些，但 Fable 额度有限，不划算亲自跑每一次调研和审查。agy 同时给你**高速员工**和**第二大脑**：**Hydrogen** 负责秒级第二意见，并在后台高速完成调研、审查和范围明确的实现；**Carbon** 与 **Argon** 则在系统设计与世界知识上足够强，能作为与 Astra、Fable 同量级的编排搭档，从另一个模型家族的视角先出方案，再由宿主核查假设并交付。
 
 ![主 agent 将部分工作交给后台运行的 agy](assets/why.png)
-
-agy-staff 提供开箱即用的预设角色与编排模式，技能名直接对应任务用途；如果你更偏好不预设角色的底层原语（相当于只保留 `staffer` 与 `jobs`），以便在 `agy`、`codex`、`claude`、`dsh` 之间更灵活地双向互调，可以看 [**cospan**](https://github.com/keli-wen/cospan)。
 
 ## <img src="assets/logo/bench.svg" width="32" height="32" alt=""> 评测 — Harness 与编排
 
@@ -180,7 +181,7 @@ install and verify the agy-staff plugin for the harness you are running in. Resp
 
 ## 为其他 CLI 做一个
 
-agy-staff 的设计是可移植（portable）的：只用 bash 和 skills，不强依赖特定的宿主、worker CLI 或运行时库（[**cospan**](https://github.com/keli-wen/cospan) 已将其中 `staffer` 与 `jobs` 的核心原语推广到了 `agy`、`codex`、`claude` 和 `dsh`）。[docs/DESIGN.md](docs/DESIGN.md)（英文）把这套设计整理成了最佳实践。如果想为其他 agent CLI 做同类角色化工具，可以把下面这段话交给你的 coding agent：
+agy-staff 的设计是可移植（portable）的：只用 bash 和 skills，不强依赖特定的宿主、worker CLI 或运行时库（[**cospan**](https://github.com/keli-wen/cospan) 已将其中 `staffer` 与 `jobs` 的核心原语推广到了 `agy`、`codex`、`claude`、`dsh` 与 `grok`，并支持可编程的 `cospan-flow` 工作流）。[docs/DESIGN.md](docs/DESIGN.md)（英文）把这套设计整理成了最佳实践。如果想为其他 agent CLI 做同类角色化工具，可以把下面这段话交给你的 coding agent：
 
 ```
 Read the raw text of https://raw.githubusercontent.com/keli-wen/agy-staff/master/docs/DESIGN.md
