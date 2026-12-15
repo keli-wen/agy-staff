@@ -23,6 +23,7 @@ describe('worker templates: shared working rules', () => {
       assert.match(prompt, /Do not hand it to another agent or start agy-staff jobs/);
       assert.match(prompt, /## Conflicts with the task/);
       assert.match(prompt, /Status: DONE_WITH_CONCERNS/);
+      assert.match(prompt, /\.agy-staff\/.*host's job state/);
     });
   }
 
@@ -30,5 +31,6 @@ describe('worker templates: shared working rules', () => {
     const prompt = await renderedPrompt('review');
     assert.match(prompt, /Do not hand it to another agent or start agy-staff jobs/);
     assert.doesNotMatch(prompt, /Status: DONE/);
+    assert.match(prompt, /\.agy-staff\/.*host's job state/);
   });
 });

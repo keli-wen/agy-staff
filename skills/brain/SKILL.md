@@ -20,6 +20,8 @@ node "<skill-dir>/../../companion/agy-companion.mjs" staffer --brain --prompt-fi
 
 Pass `--model <neon|carbon|argon|hydrogen|flash|id>` (and optional `--effort low|medium|high|xhigh` when paired with `--model`) when a specific model is requested; otherwise this background job defaults to Gemini 4 Carbon (`gemini-4-carbon-medium`). Honor explicit `--model`, `--effort`, `--timeout` and permission choices: if an explicitly requested model is unavailable, surface the diagnostic rather than silently switching models or widening permissions. Keep the ID with the assignment and wait using jobs.
 
+Keep `<repo>/.agy-staff/` intact while the job exists: it is the only record of the job ID, spec, log, result and conversation mapping used by `wait`, `result` and `continue`. Never delete it as part of cleaning up temporary files; if the workspace must be cleaned, archive it first and ask the user.
+
 ## Challenge and deliver
 
 Before substantive execution, independently check the proposal's consequential assumptions and trade-offs against the user's goal and concrete evidence. Small read-only probes need no gate. If it holds, state briefly what you checked and proceed within authorization. If a premise fails, pause that part and send the counterexample, its source and the decision it affects back to the brain:
