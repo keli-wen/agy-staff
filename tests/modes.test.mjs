@@ -271,6 +271,10 @@ describe('tiered git guards: implement', () => {
     const neonBareFamily = run(sb, ['ask', '--model', 'gemini-4-neon', '--effort', 'low', '--prompt', 'neon low']);
     assert.equal(neonBareFamily.code, 0, neonBareFamily.stderr);
     assert.match(neonBareFamily.stderr, /model=gemini-4-neon-low/);
+
+    const orchestratorNeon = run(sb, ['ask', '--model', 'gemini-pro-orchestrator-neon', '--prompt', 'orchestrator']);
+    assert.equal(orchestratorNeon.code, 0, orchestratorNeon.stderr);
+    assert.match(orchestratorNeon.stderr, /model=gemini-pro-orchestrator-neon/);
   });
 
   test('implement on a dirty tree injects workspace context instead of refusing', async () => {

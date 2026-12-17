@@ -268,7 +268,7 @@ export function apply(ctx, options = {}) {
     toolCtx.tools.register({
       name: "agy_brain",
       description:
-        "Consult the AGY Second Brain (Gemini 4 Carbon / Argon via `staffer --brain`) to propose an implementation route, challenge assumptions, or stress-test a design while the host retains final authority. Executes agy-companion outside the DSH command sandbox.",
+        "Consult the AGY Second Brain (Gemini 4 Carbon / Neon via `staffer --brain`) to propose an implementation route, challenge assumptions, or stress-test a design while the host retains final authority. Executes agy-companion outside the DSH command sandbox.",
       parameters: {
         type: "object",
         additionalProperties: false,

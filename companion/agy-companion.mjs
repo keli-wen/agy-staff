@@ -32,7 +32,7 @@
  *
  * Uniform flags:
  *   --job <id>            (continue) continue a specific job with its original persona/configuration
- *   --brain               (staffer) use the brain template and default to Carbon Medium (falling back to Argon -> Hydrogen)
+ *   --brain               (staffer) use the brain template and default to Carbon Medium (falling back to Neon -> Hydrogen)
  *   --model <id>          explicit agy model id or alias (neon, carbon, argon, hydrogen, flash, pro; overrides --effort)
  *   --effort <l|m|h|xh>   Hydrogen shorthand (low|medium|high|xhigh); brain jobs require an explicit --model with --effort
  *   --restricted          hardening opt-in: keep agy's permission enforcement
@@ -232,6 +232,7 @@ const KNOWN_MODELS = new Set([
   'gemini-3.1-pro-high', 'gemini-3.1-pro-low',
   'claude-opus-5-5-low', 'claude-opus-5-5-medium', 'claude-opus-5-5-high',
   'claude-sonnet-5-5-low', 'claude-sonnet-5-5-medium', 'claude-sonnet-5-5-high',
+  'gemini-pro-orchestrator-neon', 'gemini-pro-orchestrator', 'gemini-pro-orchestrator-argon',
   'claude-sonnet-4-6', 'claude-opus-4-6-thinking', 'gpt-oss-120b-medium',
 ]);
 const MODEL_FAMILIES = {
@@ -257,7 +258,7 @@ const MODEL_ALIASES = {
 };
 const BRAIN_FALLBACK_CHAIN = [
   'gemini-4-carbon-medium',
-  'gemini-4-argon-medium',
+  'gemini-4-neon-medium',
   'gemini-4-hydrogen-medium',
 ];
 
@@ -741,7 +742,7 @@ function recommendCompatibleModel(requestedModel, availableModelIds) {
     const sameEffort = availableModelIds.filter((id) => id.endsWith(`-${effort}`));
     if (sameEffort.length > 0) {
       const preferredOrder = [
-        ...(isFourSeries ? [`gemini-4-carbon-${effort}`, `gemini-4-argon-${effort}`, `gemini-4-neon-${effort}`] : []),
+        ...(isFourSeries ? [`gemini-4-carbon-${effort}`, `gemini-4-neon-${effort}`, `gemini-4-argon-${effort}`] : []),
         `gemini-4-hydrogen-${effort}`,
         `gemini-3.8-flash-${effort}`,
         `gemini-3.7-flash-${effort}`,
@@ -772,11 +773,11 @@ function recommendCompatibleModel(requestedModel, availableModelIds) {
 
   if (isFourSeries) {
     if (effort === 'xhigh') {
-      for (const candidate of ['gemini-4-carbon-high', 'gemini-4-argon-high', 'gemini-4-neon-high']) {
+      for (const candidate of ['gemini-4-carbon-high', 'gemini-4-neon-high', 'gemini-4-argon-high']) {
         if (availableModelIds.includes(candidate) && candidate !== requestedModel) return candidate;
       }
     }
-    for (const prefix of ['gemini-4-carbon-', 'gemini-4-argon-', 'gemini-4-neon-']) {
+    for (const prefix of ['gemini-4-carbon-', 'gemini-4-neon-', 'gemini-4-argon-']) {
       const match = availableModelIds.find((id) => id.startsWith(prefix) && id !== requestedModel);
       if (match) return match;
     }
@@ -1369,7 +1370,7 @@ function extractBrainDiag(error, result) {
   return { rawDiag, errMsg, statuses };
 }
 
-const MODEL_TOKEN_RE = '(?:\\bmodel\\b|(?:gemini|claude|gpt)-[\\w.-]+|\\b(?:carbon|argon|hydrogen|opus|sonnet|flash)\\b)';
+const MODEL_TOKEN_RE = '(?:\\bmodel\\b|(?:gemini|claude|gpt)-[\\w.-]+|\\b(?:neon|carbon|argon|hydrogen|opus|sonnet|flash)\\b)';
 const ENTITLEMENT_PHRASE_RE = '(?:not (?:available|supported|enabled|allowed|found|recognized|entitled|included)|only available (?:to|on|for|with|in)|(?:no|not have|without) access|access denied|does not include|requires[^\\n]{0,50}\\b(?:ultra|pro|subscription|plan|upgrade|tier|allowlist)\\b|\\b(?:ultra|subscription|plan|upgrade|tier|allowlist)\\b[^\\n]{0,50}\\b(?:only|required|needed|subscribers?|members?|users?|accounts?|plans?|tiers?)\\b|\\b(?:allowlist|tier|entitlement)\\b|upgrade[^\\n]{0,25}\\b(?:plan|subscription|to ultra)\\b)';
 const MODEL_ENTITLEMENT_RE = new RegExp(
   `${MODEL_TOKEN_RE}[^\\n]{0,80}${ENTITLEMENT_PHRASE_RE}|${ENTITLEMENT_PHRASE_RE}[^\\n]{0,80}${MODEL_TOKEN_RE}`,

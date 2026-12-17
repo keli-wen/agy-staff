@@ -5,6 +5,7 @@ import path from 'node:path';
 import { sandbox, run, jobIdOf, agyCalls, promptOf, jobLog } from './helpers.mjs';
 
 const carbon = 'gemini-4-carbon-medium';
+const neon = 'gemini-4-neon-medium';
 const argon = 'gemini-4-argon-medium';
 const hydrogen = 'gemini-4-hydrogen-medium';
 
@@ -75,38 +76,38 @@ test('explicit models and aliases override the brain default, and using Carbon o
   assert.doesNotMatch(promptOf(plainArgon.argv), /external reasoning lead/i);
 });
 
-test('automatic fallback steps Carbon -> Argon on unsupported model or RESOURCE_EXHAUSTED, records fallback_from, and continues on Argon', () => {
+test('automatic fallback steps Carbon -> Neon on unsupported model or RESOURCE_EXHAUSTED, records fallback_from, and continues on Neon', () => {
   for (const failureKind of ['unsupported', 'quota', 'entitlement']) {
-    const sb = sandbox(`brain-fallback-argon-${failureKind}`);
+    const sb = sandbox(`brain-fallback-neon-${failureKind}`);
     const env = { FAKE_AGY_FAIL_MODELS: `${carbon}:${failureKind}` };
     const first = complete(sb, ['staffer', '--brain', '--prompt', 'Frame the design'], env);
 
     const calls = agyCalls(sb);
-    assert.equal(calls.length, 2, `expected Carbon then Argon call, got ${calls.length}`);
+    assert.equal(calls.length, 2, `expected Carbon then Neon call, got ${calls.length}`);
     assert.equal(calls[0][calls[0].indexOf('--model') + 1], carbon);
-    assert.equal(calls[1][calls[1].indexOf('--model') + 1], argon);
+    assert.equal(calls[1][calls[1].indexOf('--model') + 1], neon);
     assert.ok(!calls[1].includes('--conversation'), 'fallback retry must not reuse dead turn-1 conversation id');
 
     const state = readState(sb);
     const jobRecord = state.jobs.find((j) => j.id === first.id);
-    assert.equal(jobRecord.model, argon);
+    assert.equal(jobRecord.model, neon);
     assert.equal(jobRecord.fallback_from, carbon);
     assert.equal(jobRecord.conversation_id, 'conv-1');
 
     const log = jobLog(sb, first.id);
-    assert.match(log, /\[agy-staff\] brain model fallback: gemini-4-carbon-medium -> gemini-4-argon-medium/);
+    assert.match(log, /\[agy-staff\] brain model fallback: gemini-4-carbon-medium -> gemini-4-neon-medium/);
 
     const followup = complete(sb, ['continue', '--job', first.id, '--prompt', 'Refine the design'], env);
-    assert.equal(agyCalls(sb).length, 3, 'continuation must go straight to Argon without retrying Carbon');
-    assert.equal(followup.argv[followup.argv.indexOf('--model') + 1], argon);
+    assert.equal(agyCalls(sb).length, 3, 'continuation must go straight to Neon without retrying Carbon');
+    assert.equal(followup.argv[followup.argv.indexOf('--model') + 1], neon);
     assert.equal(followup.argv[followup.argv.indexOf('--conversation') + 1], 'conv-1');
   }
 });
 
-test('automatic 3-step fallback steps Carbon -> Argon -> Hydrogen when both Carbon and Argon fail', () => {
+test('automatic 3-step fallback steps Carbon -> Neon -> Hydrogen when both Carbon and Neon fail', () => {
   const sb = sandbox('brain-fallback-hydrogen');
   const env = {
-    FAKE_AGY_FAIL_MODELS: `${carbon}:quota,${argon}:unsupported`,
+    FAKE_AGY_FAIL_MODELS: `${carbon}:quota,${neon}:unsupported`,
   };
   const first = complete(sb, ['staffer', '--brain', '--prompt', 'Three step fallback'], env);
 
@@ -114,7 +115,7 @@ test('automatic 3-step fallback steps Carbon -> Argon -> Hydrogen when both Carb
   assert.equal(calls.length, 3);
   assert.deepEqual(
     calls.map((c) => c[c.indexOf('--model') + 1]),
-    [carbon, argon, hydrogen]
+    [carbon, neon, hydrogen]
   );
 
   const state = readState(sb);
@@ -124,12 +125,12 @@ test('automatic 3-step fallback steps Carbon -> Argon -> Hydrogen when both Carb
   assert.equal(jobRecord.conversation_id, 'conv-1');
 
   const log = jobLog(sb, first.id);
-  assert.match(log, /brain model fallback: gemini-4-carbon-medium -> gemini-4-argon-medium/);
-  assert.match(log, /brain model fallback: gemini-4-argon-medium -> gemini-4-hydrogen-medium/);
+  assert.match(log, /brain model fallback: gemini-4-carbon-medium -> gemini-4-neon-medium/);
+  assert.match(log, /brain model fallback: gemini-4-neon-medium -> gemini-4-hydrogen-medium/);
 });
 
-test('explicit --model carbon, --model argon, or --model hydrogen on staffer --brain never falls back on error', () => {
-  for (const [alias, fullId] of [['carbon', carbon], ['argon', argon], ['hydrogen', hydrogen]]) {
+test('explicit --model carbon, --model neon, --model argon, or --model hydrogen on staffer --brain never falls back on error', () => {
+  for (const [alias, fullId] of [['carbon', carbon], ['neon', neon], ['argon', argon], ['hydrogen', hydrogen]]) {
     const sb = sandbox(`brain-explicit-no-fallback-${alias}`);
     const env = { FAKE_AGY_FAIL_MODELS: `${fullId}:quota` };
     const started = run(sb, ['staffer', '--brain', '--model', alias, '--prompt', 'Explicit model'], env);
@@ -159,21 +160,21 @@ test('non-model errors (sandbox EPERM, UNAUTHENTICATED, generic 403 workspace/to
   }
 });
 
-test('restart after Carbon -> Argon fallback starts directly on Argon, while full chain exhaustion preserves Carbon as job.model', () => {
+test('restart after Carbon -> Neon fallback starts directly on Neon, while full chain exhaustion preserves Carbon as job.model', () => {
   const sb = sandbox('brain-restart-after-fallback');
   const env = { FAKE_AGY_FAIL_MODELS: `${carbon}:quota` };
   const first = complete(sb, ['staffer', '--brain', '--prompt', 'Design schema'], env);
   assert.equal(agyCalls(sb).length, 2);
 
-  // Restarting `first.id` must start directly on the recorded winning model (`argon`),
-  // never calling dead Carbon again, while still retaining Argon -> Hydrogen fallback tail.
+  // Restarting `first.id` must start directly on the recorded winning model (`neon`),
+  // never calling dead Carbon again, while still retaining Neon -> Hydrogen fallback tail.
   const restarted = complete(sb, ['restart', first.id], env);
-  assert.equal(agyCalls(sb).length, 3, 'restart after fallback must invoke Argon directly without calling Carbon');
-  checkFreshBrain(restarted, argon, 'Design schema');
+  assert.equal(agyCalls(sb).length, 3, 'restart after fallback must invoke Neon directly without calling Carbon');
+  checkFreshBrain(restarted, neon, 'Design schema');
 
-  // If Argon ALSO runs out of quota on a subsequent restart of `restarted.id`, its
-  // preserved tail `['gemini-4-argon-medium', 'gemini-4-hydrogen-medium']` steps down to Hydrogen.
-  const envBothDown = { FAKE_AGY_FAIL_MODELS: `${carbon}:quota,${argon}:quota` };
+  // If Neon ALSO runs out of quota on a subsequent restart of `restarted.id`, its
+  // preserved tail `['gemini-4-neon-medium', 'gemini-4-hydrogen-medium']` steps down to Hydrogen.
+  const envBothDown = { FAKE_AGY_FAIL_MODELS: `${carbon}:quota,${neon}:quota` };
   const restartedToHydrogen = complete(sb, ['restart', restarted.id], envBothDown);
   assert.equal(agyCalls(sb).length, 5);
   assert.equal(restartedToHydrogen.argv[restartedToHydrogen.argv.indexOf('--model') + 1], hydrogen);
@@ -181,7 +182,7 @@ test('restart after Carbon -> Argon fallback starts directly on Argon, while ful
   // When ALL candidates in the fallback chain fail on quota/unsupported, job.model
   // stays restored to `carbon` (no stale `hydrogen` mutation) and restart retries from `carbon`.
   const sbAllFail = sandbox('brain-all-candidates-fail');
-  const allFailEnv = { FAKE_AGY_FAIL_MODELS: `${carbon}:quota,${argon}:quota,${hydrogen}:quota` };
+  const allFailEnv = { FAKE_AGY_FAIL_MODELS: `${carbon}:quota,${neon}:quota,${hydrogen}:quota` };
   const startedFail = run(sbAllFail, ['staffer', '--brain', '--prompt', 'All exhausted'], allFailEnv);
   assert.equal(startedFail.code, 0, startedFail.stderr);
   const failId = jobIdOf(startedFail.stdout);
@@ -192,7 +193,7 @@ test('restart after Carbon -> Argon fallback starts directly on Argon, while ful
   const failedJob = readState(sbAllFail).jobs.find((j) => j.id === failId);
   assert.equal(failedJob.model, carbon, 'exhausted chain must restore requested model (carbon)');
   assert.equal(failedJob.fallback_from, undefined);
-  assert.deepEqual(failedJob.attempted_models, [carbon, argon, hydrogen]);
+  assert.deepEqual(failedJob.attempted_models, [carbon, neon, hydrogen]);
 
   // Once Carbon quota recovers, restarting `failId` starts on Carbon!
   const recovered = complete(sbAllFail, ['restart', failId]);
@@ -239,7 +240,7 @@ test('mid-stream tool or text progress before a 429 error blocks fallback and pr
     const waited = run(sb, ['wait', id], env);
     assert.equal(waited.code, 3, `mid-stream ${label} progress followed by 429 must fail with exit 3`);
     const calls = agyCalls(sb);
-    assert.equal(calls.length, 1, `mid-stream ${label} progress must NOT fall back to Argon`);
+    assert.equal(calls.length, 1, `mid-stream ${label} progress must NOT fall back to Neon`);
     assert.equal(calls[0][calls[0].indexOf('--model') + 1], carbon);
 
     const jobRecord = readState(sb).jobs.find((j) => j.id === id);
@@ -249,27 +250,27 @@ test('mid-stream tool or text progress before a 429 error blocks fallback and pr
   }
 });
 
-test('Pro-account Carbon gating (agy 1.5.4 unlisted model, Ultra 403/FAILED_PRECONDITION, UUID digit substrings) falls back to Argon and caches unavailability without caching 429', () => {
+test('Pro-account Carbon gating (agy unlisted model, Ultra 403/FAILED_PRECONDITION, UUID digit substrings) falls back to Neon and caches unavailability without caching 429', () => {
   for (const kind of ['pro_unlisted', 'ultra_only_403', 'ultra_precondition', 'unsupported_uuid_digits']) {
     const sb = sandbox(`brain-pro-tier-${kind}`);
     const env = { FAKE_AGY_FAIL_MODELS: `${carbon}:${kind}` };
 
-    // 1st brain call: optimistically tries Carbon, steps down to Argon, and caches Carbon unavailability.
+    // 1st brain call: optimistically tries Carbon, steps down to Neon, and caches Carbon unavailability.
     const first = complete(sb, ['staffer', '--brain', '--prompt', 'First Pro brain run'], env);
-    assert.equal(agyCalls(sb).length, 2, `1st run for ${kind} should try Carbon then Argon`);
+    assert.equal(agyCalls(sb).length, 2, `1st run for ${kind} should try Carbon then Neon`);
     assert.equal(agyCalls(sb)[0][agyCalls(sb)[0].indexOf('--model') + 1], carbon);
-    assert.equal(agyCalls(sb)[1][agyCalls(sb)[1].indexOf('--model') + 1], argon);
-    assert.equal(readState(sb).jobs.find((j) => j.id === first.id).model, argon);
+    assert.equal(agyCalls(sb)[1][agyCalls(sb)[1].indexOf('--model') + 1], neon);
+    assert.equal(readState(sb).jobs.find((j) => j.id === first.id).model, neon);
 
     // 2nd independent brain call in the same HOME: warm negative cache skips Carbon immediately at dispatch!
     const secondStart = run(sb, ['staffer', '--brain', '--prompt', 'Second Pro brain run'], env);
     assert.equal(secondStart.code, 0, secondStart.stderr);
-    assert.match(secondStart.stdout, /model:\s+gemini-4-argon-medium/, 'dispatch stdout must report Argon immediately when Carbon is cached unavailable');
+    assert.match(secondStart.stdout, /model:\s+gemini-4-neon-medium/, 'dispatch stdout must report Neon immediately when Carbon is cached unavailable');
     const secondId = jobIdOf(secondStart.stdout);
     const secondWait = run(sb, ['wait', secondId], env);
     assert.equal(secondWait.code, 0, secondWait.stdout + secondWait.stderr);
-    assert.equal(agyCalls(sb).length, 3, `2nd run for ${kind} must spawn only Argon (0 wasted Carbon spawns)`);
-    assert.equal(agyCalls(sb)[2][agyCalls(sb)[2].indexOf('--model') + 1], argon);
+    assert.equal(agyCalls(sb).length, 3, `2nd run for ${kind} must spawn only Neon (0 wasted Carbon spawns)`);
+    assert.equal(agyCalls(sb)[2][agyCalls(sb)[2].indexOf('--model') + 1], neon);
 
     // If user upgrades to Ultra and explicitly runs `--model carbon`, it bypasses and clears the negative cache!
     const upgraded = complete(sb, ['staffer', '--brain', '--model', 'carbon', '--prompt', 'Explicit Carbon after Ultra upgrade']);
@@ -287,9 +288,9 @@ test('Pro-account Carbon gating (agy 1.5.4 unlisted model, Ultra 403/FAILED_PREC
   const afterQuotaRecovery = complete(sbQuota, ['staffer', '--brain', '--prompt', 'Quota recovered run 2']);
   assert.equal(afterQuotaRecovery.argv[afterQuotaRecovery.argv.indexOf('--model') + 1], carbon, '429 quota fallback must never cache Carbon as unavailable');
 
-  // Available models list in agy error skips missing Argon directly to Hydrogen in 2 calls instead of 3!
+  // Available models list in agy error skips missing Neon directly to Hydrogen in 2 calls instead of 3!
   const sbHydrogenOnly = sandbox('brain-available-models-skip');
-  const hydrogenOnlyEnv = { FAKE_AGY_FAIL_MODELS: `${carbon}:hydrogen_only_unlisted,${argon}:hydrogen_only_unlisted` };
+  const hydrogenOnlyEnv = { FAKE_AGY_FAIL_MODELS: `${carbon}:hydrogen_only_unlisted,${neon}:hydrogen_only_unlisted` };
   const skipped = complete(sbHydrogenOnly, ['staffer', '--brain', '--prompt', 'Direct skip to Hydrogen'], hydrogenOnlyEnv);
   assert.equal(agyCalls(sbHydrogenOnly).length, 2, 'Available models parser should jump directly Carbon -> Hydrogen');
   assert.deepEqual(

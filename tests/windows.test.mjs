@@ -47,7 +47,10 @@ test('every spawn and spawnSync in companion/*.mjs passes windowsHide: true', ()
   }
 });
 
-test('repoRoot() memoization: wait invokes git rev-parse at most a constant number of times', () => {
+test(
+  'repoRoot() memoization: wait invokes git rev-parse at most a constant number of times',
+  { skip: process.platform === 'win32' && 'shims POSIX git via shebang on PATH; Windows spawnSync without shell only runs .exe binaries' },
+  () => {
   const sb = sandbox('memo-reporoot');
   const bin = path.join(sb.root, 'bin');
   fs.mkdirSync(bin);
@@ -61,7 +64,7 @@ test('repoRoot() memoization: wait invokes git rev-parse at most a constant numb
   const id = jobIdOf(dispatch.stdout);
 
   // Fake git wrapper: increments counter on rev-parse --show-toplevel and returns sb.repo
-  const realGit = spawnSync('which', ['git'], { encoding: 'utf8' }).stdout.trim() || 'git';
+  const realGit = (spawnSync('which', ['git'], { encoding: 'utf8' }).stdout || '').trim() || 'git';
   const fakeGit = path.join(bin, 'git');
   fs.writeFileSync(
     fakeGit,
@@ -84,13 +87,13 @@ process.exit(res.status ?? 0);
   );
 
   const waitRes = run(sb, ['wait', id], {
-    PATH: `${bin}:${process.env.PATH}`,
+    PATH: `${bin}${path.delimiter}${process.env.PATH}`,
   });
   assert.equal(waitRes.code, 0, waitRes.stderr);
 
   const count = Number(fs.readFileSync(countFile, 'utf8'));
   // With memoization, git rev-parse is called once on initial load/resolution instead of on every poll
-  assert.ok(count <= 2, `expected at most 2 git rev-parse calls, got ${count}`);
+  assert.ok(count >= 1 && count <= 2, `expected 1-2 git rev-parse calls, got ${count}`);
 });
 
 test('parseWindowsProcessTable: parses PowerShell table output into process rows', () => {

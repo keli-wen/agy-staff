@@ -131,6 +131,7 @@ BLUE = "#4285F4"     # Google / Gemini blue
 PURPLE = "#9B72CB"   # Gemini heritage gradient purple
 VIOLET = "#6A3AB2"   # Deep royal purple from design.svg (/agy:brain)
 CARBON_TEAL = "#00838F"  # Gemini 4 Carbon diamond teal
+NEON_ORANGE = "#E64A19"  # Gemini 4 Neon discharge glow orange-red
 HYDROGEN_BLUE = "#1A73E8"  # Gemini 4 Hydrogen orbital blue
 YELLOW = "#FBBC04"   # Google yellow
 ARCH_APEX = "#DB863D"  # sampled from the official Antigravity mark (apex)
@@ -341,6 +342,12 @@ SPECS = [
       (DIAMOND_BOT, "#00ACC1", 2, None),
       (DIAMOND_GLEAM, "#E8F0FE", 2, None)],
      "model: Gemini 4 Carbon", True),
+    ("model-gemini-4-neon", "MODEL", "GEMINI 4 NEON", NEON_ORANGE, PAPER,
+     [(ARGON_RING, "#FF5722", 2, None),
+      (ARGON_ELEC, "#FFD54F", 2, None),
+      (ARGON_CORE, "#FF8A65", 2, None),
+      (ARGON_CENTER, "#FFF3E0", 2, None)],
+     "model: Gemini 4 Neon", True),
     ("model-gemini-4-argon", "MODEL", "GEMINI 4 ARGON", VIOLET, PAPER,
      [(ARGON_RING, PURPLE, 2, None),
       (ARGON_ELEC, "#669DF6", 2, None),
