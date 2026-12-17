@@ -198,6 +198,36 @@ describe('unsupported model error handling without silent fallback', () => {
     assert.match(rXhigh.stderr, /Best same-effort compatible recommendation: --model gemini-4-carbon-high/);
   });
 
+  test('retired Argon recommends same-effort Carbon or Neon when Argon is absent from agy models', () => {
+    const sb = sandbox('retired-argon');
+    const catalogWithoutArgon = [
+      'Fetching available models...',
+      'gemini-4-neon-high\tGemini 4 Neon (High)',
+      'gemini-4-neon-medium\tGemini 4 Neon (Medium)',
+      'gemini-4-carbon-medium\tGemini 4 Carbon (Medium)',
+      'gemini-4-hydrogen-high\tGemini 4 Hydrogen (High)',
+    ].join('\n');
+
+    const rMedium = run(sb, ['ask', '--model', 'argon', '--prompt', 'hello'], {
+      FAKE_AGY_STATUS: 'ERROR',
+      FAKE_AGY_RESPONSE: '',
+      FAKE_AGY_ERROR: 'unknown model: gemini-4-argon-medium',
+      FAKE_AGY_MODELS_OUTPUT: catalogWithoutArgon,
+    });
+    assert.notEqual(rMedium.code, 0);
+    assert.match(rMedium.stderr, /requested model "gemini-4-argon-medium"/);
+    assert.match(rMedium.stderr, /Best same-effort compatible recommendation: --model gemini-4-carbon-medium/);
+
+    const rHigh = run(sb, ['ask', '--model', 'argon', '--effort', 'high', '--prompt', 'hello'], {
+      FAKE_AGY_STATUS: 'ERROR',
+      FAKE_AGY_RESPONSE: '',
+      FAKE_AGY_ERROR: 'unknown model: gemini-4-argon-high',
+      FAKE_AGY_MODELS_OUTPUT: catalogWithoutArgon,
+    });
+    assert.notEqual(rHigh.code, 0);
+    assert.match(rHigh.stderr, /Best same-effort compatible recommendation: --model gemini-4-neon-high/);
+  });
+
   test('preserves original error and advises running agy models when model discovery fails', () => {
     const sb = sandbox('unsupported-discovery-fail');
     const r = run(sb, ['ask', '--prompt', 'hello'], {

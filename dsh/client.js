@@ -1300,7 +1300,7 @@ body[data-ds-dark-theme] .agy-section-glyph {
     const I18N = {
       zh: {
         capSub: "子代理协作",
-        capModel: "Carbon / Argon + Hydrogen",
+        capModel: "Carbon / Neon + Hydrogen",
         capHint: "点击任意角色，将指令填入下方输入框",
         brainDesc: "第二大脑 · 方案推演",
         leadDesc: "任务拆解 · 协同编排",
@@ -1343,9 +1343,9 @@ body[data-ds-dark-theme] .agy-section-glyph {
       },
       en: {
         capSub: "Subagents",
-        capModel: "Carbon / Argon + Hydrogen",
+        capModel: "Carbon / Neon + Hydrogen",
         capHint: "Click any role to insert its command into the input box",
-        brainDesc: "Second brain · Carbon / Argon",
+        brainDesc: "Second brain · Carbon / Neon",
         leadDesc: "Task orchestration",
         stafferDesc: "General subagent",
         researcherDesc: "Code & doc research",
@@ -3366,10 +3366,10 @@ body[data-ds-dark-theme] .agy-section-glyph {
                 icon: jsx(PixelIconCarbon, { size: 11 }),
               },
               {
-                id: "argon",
-                label: "Argon",
-                draft: "/agy-brain --model argon ",
-                icon: jsx(PixelIconArgon, { size: 11 }),
+                id: "neon",
+                label: "Neon",
+                draft: "/agy-brain --model neon ",
+                icon: jsx(PixelIconNeon, { size: 11 }),
               },
             ],
           },
@@ -4512,7 +4512,7 @@ body[data-ds-dark-theme] .agy-section-glyph {
                 order: 25,
                 title: () => "agy staff",
                 description: () =>
-                  "子代理协作 · Gemini 4 Carbon / Argon & Hydrogen",
+                  "子代理协作 · Gemini 4 Carbon / Neon & Hydrogen",
                 icon: GuideArtworkAgyStaff,
               },
             ],

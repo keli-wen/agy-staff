@@ -78,15 +78,18 @@ test("Item 4: root package.json, dsh/package.json, dead asset removal, and bundl
   // Key visual & interaction design requirements
   assert.ok(clientJs.includes('shapeRendering: "crispEdges"'), "client.js must use crispEdges SVGs");
   assert.ok(clientJs.includes("PixelIconCarbon"), "client.js must define PixelIconCarbon");
-  assert.ok(clientJs.includes("PixelIconArgon"), "client.js must define PixelIconArgon");
+  assert.ok(clientJs.includes("PixelIconNeon"), "client.js must define PixelIconNeon");
+  assert.ok(clientJs.includes("PixelIconArgon"), "client.js must retain PixelIconArgon for historical jobs");
   assert.ok(clientJs.includes("PixelIconHydrogen"), "client.js must define PixelIconHydrogen");
-  assert.ok(clientJs.includes("Carbon / Argon + Hydrogen"), "client.js must show Carbon / Argon + Hydrogen");
+  assert.ok(clientJs.includes("Carbon / Neon + Hydrogen"), "client.js must show Carbon / Neon + Hydrogen");
   assert.ok(!clientJs.includes("roleBrain:"), "client.js must remove dead roleBrain I18N keys");
   assert.ok(clientJs.includes("中 / EN"), "client.js must provide language toggle");
   assert.ok(existsSync(join(repoRoot, "assets", "icons", "carbon.svg")), "assets/icons/carbon.svg must exist");
+  assert.ok(existsSync(join(repoRoot, "assets", "icons", "neon.svg")), "assets/icons/neon.svg must exist");
   assert.ok(existsSync(join(repoRoot, "assets", "icons", "argon.svg")), "assets/icons/argon.svg must exist");
   assert.ok(existsSync(join(repoRoot, "assets", "icons", "hydrogen.svg")), "assets/icons/hydrogen.svg must exist");
   assert.ok(existsSync(join(repoRoot, "assets", "badges", "model-gemini-4-carbon.svg")), "model-gemini-4-carbon.svg must exist");
+  assert.ok(existsSync(join(repoRoot, "assets", "badges", "model-gemini-4-neon.svg")), "model-gemini-4-neon.svg must exist");
   assert.ok(existsSync(join(repoRoot, "assets", "badges", "model-gemini-4-hydrogen.svg")), "model-gemini-4-hydrogen.svg must exist");
   assert.ok(clientJs.includes("flex-shrink: 0"), "client.js must prevent capability card shrinkage");
   assert.ok(clientJs.includes("DisclosureChevron"), "client.js must use dedicated SVG chevron");
@@ -840,8 +843,8 @@ test("Items 2, 3, 5: client UI loadTurnData running->done transition, recent_act
     assert.equal(iconNode.type, "svg", "GuideArtworkAgyStaff must render a transparent <svg> directly");
     assert.equal(
       registeredTab.guide[0].description(),
-      "子代理协作 · Gemini 4 Carbon / Argon & Hydrogen",
-      "Guide description must reflect Gemini 4 Carbon / Argon & Hydrogen"
+      "子代理协作 · Gemini 4 Carbon / Neon & Hydrogen",
+      "Guide description must reflect Gemini 4 Carbon / Neon & Hydrogen"
     );
 
     const SidebarBody = registeredSlots.get("sidebar.right.pane.tab:agy-staff-dsh");
@@ -1159,7 +1162,7 @@ test("Items 2, 3, 5: client UI loadTurnData running->done transition, recent_act
       "PixelIconHydrogen must render for Hydrogen brain card"
     );
 
-    // Phase 7: Verify /agy-brain [Carbon] & [Argon] quick-chips, no nested <button>, and multi-turn model tags
+    // Phase 7: Verify /agy-brain [Carbon] & [Neon] quick-chips, no nested <button>, and multi-turn model tags
     function assertNoNestedButtons(node, insideButton = false) {
       if (!node || typeof node !== "object") return;
       if (Array.isArray(node)) {
@@ -1198,22 +1201,22 @@ test("Items 2, 3, 5: client UI loadTurnData running->done transition, recent_act
         n.props?.className?.includes("agy-cap-model-chip") &&
         n.props?.["data-model"] === "carbon"
     );
-    const argonChip = findOne(
+    const neonChip = findOne(
       brainCapCard,
       (n) =>
         n.type === "button" &&
         n.props?.className?.includes("agy-cap-model-chip") &&
-        n.props?.["data-model"] === "argon"
+        n.props?.["data-model"] === "neon"
     );
     assert.ok(carbonChip, "Carbon quick-chip must exist inside /agy-brain card");
-    assert.ok(argonChip, "Argon quick-chip must exist inside /agy-brain card");
+    assert.ok(neonChip, "Neon quick-chip must exist inside /agy-brain card");
     assert.ok(
       findOne(carbonChip, (n) => typeof n.type === "function" && n.type.name === "PixelIconCarbon"),
       "Carbon quick-chip must render PixelIconCarbon"
     );
     assert.ok(
-      findOne(argonChip, (n) => typeof n.type === "function" && n.type.name === "PixelIconArgon"),
-      "Argon quick-chip must render PixelIconArgon"
+      findOne(neonChip, (n) => typeof n.type === "function" && n.type.name === "PixelIconNeon"),
+      "Neon quick-chip must render PixelIconNeon"
     );
 
     insertedDrafts.length = 0;
@@ -1235,17 +1238,17 @@ test("Items 2, 3, 5: client UI loadTurnData running->done transition, recent_act
     );
 
     insertedDrafts.length = 0;
-    let argonStopped = false;
-    await argonChip.props.onClick({
+    let neonStopped = false;
+    await neonChip.props.onClick({
       stopPropagation() {
-        argonStopped = true;
+        neonStopped = true;
       },
     });
-    assert.equal(argonStopped, true, "Argon chip onClick must call stopPropagation()");
+    assert.equal(neonStopped, true, "Neon chip onClick must call stopPropagation()");
     assert.deepEqual(
       insertedDrafts,
-      ["/agy-brain --model argon "],
-      "clicking Argon chip inserts '/agy-brain --model argon '"
+      ["/agy-brain --model neon "],
+      "clicking Neon chip inserts '/agy-brain --model neon '"
     );
 
     // Multi-turn thread where turn 1 used Carbon and turn 2 switched to Argon
