@@ -101,13 +101,13 @@ for (const name of ['brain', 'jobs', 'lead']) {
   });
 }
 
-test('host-facing skills carry the .agy-staff durability guard', () => {
+test('host-facing skills carry the .agy-staff cleanup guard', () => {
   for (const relative of ['skills/brain/SKILL.md', 'skills/lead/SKILL.md', 'skills/jobs/SKILL.md']) {
     const text = fs.readFileSync(path.join(ROOT, relative), 'utf8');
-    assert.match(text, /\.agy-staff\/.*(delete|deleting)/i, `${relative} must warn against deleting .agy-staff/`);
+    assert.match(text, /\.agy-staff\/.*cleanup/i, `${relative} must warn to keep .agy-staff/ out of cleanup`);
   }
   const hostShared = fs.readFileSync(path.join(ROOT, 'templates/persona-skill-rules.md'), 'utf8');
-  assert.match(hostShared, /Keep `<repo>\/\.agy-staff\/` intact/);
+  assert.match(hostShared, /keep `\.agy-staff\/` intact during workspace cleanup/i);
 });
 
 test('host shared rules stay separate from worker prompt templates', () => {

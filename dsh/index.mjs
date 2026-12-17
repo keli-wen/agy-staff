@@ -265,13 +265,10 @@ export function apply(ctx, options = {}) {
 
   // 2. Register native sub-agency tools (agy_brain, agy_worker, agy_job)
   ctx.inject(["tools"], (toolCtx) => {
-    const JOB_STATE_NOTE =
-      " Job state lives in .agy-staff/ at the workspace root; keep that directory intact (never delete it during cleanup), because wait/result/continue read it.";
     toolCtx.tools.register({
       name: "agy_brain",
       description:
-        "Consult the AGY Second Brain (Gemini 4 Carbon / Argon via `staffer --brain`) to propose an implementation route, challenge assumptions, or stress-test a design while the host retains final authority. Executes agy-companion outside the DSH command sandbox." +
-        JOB_STATE_NOTE,
+        "Consult the AGY Second Brain (Gemini 4 Carbon / Argon via `staffer --brain`) to propose an implementation route, challenge assumptions, or stress-test a design while the host retains final authority. Executes agy-companion outside the DSH command sandbox.",
       parameters: {
         type: "object",
         additionalProperties: false,
@@ -350,8 +347,7 @@ export function apply(ctx, options = {}) {
         const status = res.ok ? "running" : "error";
         let output = (res.stdout || res.stderr || "No output").trim();
         if (res.ok && job_id) {
-          output += `\n\nNext: call agy_job with {"action":"wait","job_id":"${job_id}"} to collect the result.`;
-          output += `\nJob state: .agy-staff/ (keep it intact; wait/result/continue read it).`;
+          output += `\n\nNext: call agy_job with {"action":"wait","job_id":"${job_id}"} to collect the result (keep .agy-staff/ intact during workspace cleanup).`;
         }
         return { ok: res.ok, job_id, status, output };
       },
@@ -360,8 +356,7 @@ export function apply(ctx, options = {}) {
     toolCtx.tools.register({
       name: "agy_worker",
       description:
-        "Dispatch an AGY Worker sub-agency (Gemini 4 Hydrogen default, or explicit model/effort) for research, review, implement, staffer, or ask, executing outside the DSH command sandbox (implement and unrestricted roles can write directly to the workspace)." +
-        JOB_STATE_NOTE,
+        "Dispatch an AGY Worker sub-agency (Gemini 4 Hydrogen default, or explicit model/effort) for research, review, implement, staffer, or ask, executing outside the DSH command sandbox (implement and unrestricted roles can write directly to the workspace).",
       parameters: {
         type: "object",
         additionalProperties: false,
@@ -447,8 +442,7 @@ export function apply(ctx, options = {}) {
         const status = !res.ok ? "error" : role === "ask" ? "done" : "running";
         let output = (res.stdout || res.stderr || "No output").trim();
         if (res.ok && role !== "ask" && job_id) {
-          output += `\n\nNext: call agy_job with {"action":"wait","job_id":"${job_id}"} to collect the result.`;
-          output += `\nJob state: .agy-staff/ (keep it intact; wait/result/continue read it).`;
+          output += `\n\nNext: call agy_job with {"action":"wait","job_id":"${job_id}"} to collect the result (keep .agy-staff/ intact during workspace cleanup).`;
         }
         return { ok: res.ok, role, job_id, status, output };
       },
@@ -457,8 +451,7 @@ export function apply(ctx, options = {}) {
     toolCtx.tools.register({
       name: "agy_job",
       description:
-        "Manage AGY Staff background jobs: `wait` (60s soft-timeout block until done or exit 2 still-running), `observe` (non-blocking progress snapshot when user asks), `result` (fetch finished report), `cancel` (stop running job), or `status` (list/inspect jobs)." +
-        JOB_STATE_NOTE,
+        "Manage AGY Staff background jobs stored in .agy-staff/ (keep it intact during cleanup — wait/result/continue read it): `wait` (60s soft-timeout block until done or exit 2 still-running), `observe` (non-blocking progress snapshot when user asks), `result` (fetch finished report), `cancel` (stop running job), or `status` (list/inspect jobs).",
       parameters: {
         type: "object",
         additionalProperties: false,

@@ -188,11 +188,16 @@ test("Items 1, 4, 6, 7: dsh/index.mjs skills hydration, lifecycle tools, and /ag
   const workerTool = registeredTools.find((t) => t.name === "agy_worker");
   const jobTool = registeredTools.find((t) => t.name === "agy_job");
   assert.ok(brainTool && workerTool && jobTool);
-  for (const tool of [brainTool, workerTool, jobTool]) {
-    assert.match(
+  assert.match(
+    jobTool.description,
+    /\.agy-staff\/.*keep it intact/i,
+    "agy_job must surface the .agy-staff durability guard"
+  );
+  for (const tool of [brainTool, workerTool]) {
+    assert.doesNotMatch(
       tool.description,
-      /\.agy-staff\/.*never delete/i,
-      `${tool.name} must surface the .agy-staff durability guard`
+      /never delete it during cleanup/i,
+      `${tool.name} description should not duplicate the .agy-staff guard`
     );
   }
 
@@ -222,7 +227,11 @@ test("Items 1, 4, 6, 7: dsh/index.mjs skills hydration, lifecycle tools, and /ag
   assert.equal(brainRes1.job_id, "staffer-test-123");
   assert.equal(brainRes1.status, "running");
   assert.ok(brainRes1.output.includes("Next: call agy_job with"));
-  assert.ok(brainRes1.output.includes("Job state: .agy-staff/"), "launch output must remind the host to keep .agy-staff/");
+  assert.match(
+    brainRes1.output,
+    /keep \.agy-staff\/ intact during workspace cleanup/i,
+    "launch output must remind the host to keep .agy-staff/"
+  );
 
   // Continuation with job_id
   executedRunnerCalls.length = 0;
@@ -339,7 +348,11 @@ test("Items 1, 4, 6, 7: dsh/index.mjs skills hydration, lifecycle tools, and /ag
   assert.equal(workerRes1.role, "research");
   assert.equal(workerRes1.job_id, "worker-research-999");
   assert.equal(workerRes1.status, "running");
-  assert.ok(workerRes1.output.includes("Job state: .agy-staff/"), "worker launch output must remind the host to keep .agy-staff/");
+  assert.match(
+    workerRes1.output,
+    /keep \.agy-staff\/ intact during workspace cleanup/i,
+    "worker launch output must remind the host to keep .agy-staff/"
+  );
 
   // Worker continuation with job_id
   executedRunnerCalls.length = 0;

@@ -170,7 +170,7 @@ install and verify the agy-staff plugin for the harness you are running in. Resp
 
 主 agent 默认等待最终结果，不为例行汇报主动查询。你明确询问中间进展时，它才用 `observe` 查看当前快照，其中包含最近的工具活动和回答片段。任务完成后，`wait` 或 `result` 负责返回完整结果。
 
-任务状态保存在工作区的 `.agy-staff/` 目录中（会自动加入 `.git/info/exclude`）。这是 `wait`、`result` 与 `continue` 所依赖的任务 ID、已保存结果和会话映射的唯一记录；清理工作区时请保留它，确需移除时应先归档备份。
+任务状态保存在 `.agy-staff/`（自动加入本地 `.git/info/exclude`）；清理工作区时请保留该目录，`wait`、`result` 与 `continue` 均依赖它。
 
 下图按时间顺序展示一次后台任务：主 agent 默认等待最终结果（或推进已明确的独立工作），仅在用户询问时查看进度，最后收取报告。
 

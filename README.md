@@ -185,7 +185,7 @@ With `brain`, <img src="assets/icons/carbon.svg" width="16" height="16" alt=""> 
 
 The main agent waits for the final result by default. If you explicitly ask about progress, it can use `observe` to read a snapshot of recent tool activity and response text; it does not query progress for routine updates. Once the task finishes, `wait` or `result` delivers the full report. Expiring a wait leaves the worker running.
 
-Job state lives in the workspace's `.agy-staff/` directory (automatically added to `.git/info/exclude`). It is the only record of job IDs, stored results and the conversation mappings used by `wait`, `result` and `continue`; keep it out of workspace cleanup, and archive a copy if it must be removed.
+Job state lives in `.agy-staff/` (git-excluded locally via `.git/info/exclude`); keep it out of workspace cleanup, since `wait`, `result` and `continue` depend on it.
 
 The timeline below follows a background task from delegation to completion. The host agent waits for the final result by default (or advances already-identified independent work), checks progress when asked, and collects the report.
 
