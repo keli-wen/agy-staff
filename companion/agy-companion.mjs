@@ -1833,6 +1833,12 @@ function liveJobStatus(job) {
 // without parsing any output.
 const JOB_EXIT_CODES = { done: 0, running: 2, error: 3, crashed: 3, canceled: 4, attention: 5 };
 
+function missingJobMessage(id) {
+  const base = `no job ${id} in this repository`;
+  if (fs.existsSync(statePath())) return base;
+  return `${base} (${stateDir()} has no state.json — wrong repo/worktree, or .agy-staff/ was deleted)`;
+}
+
 function cmdStatus(opts) {
   const state = loadState();
   refreshJobs(state);
@@ -1841,7 +1847,7 @@ function cmdStatus(opts) {
 
   if (id) {
     const job = jobs.find((j) => j.id === id);
-    if (!job) die(`no job ${id} in this repository`);
+    if (!job) die(missingJobMessage(id));
     process.stdout.write(JSON.stringify(job, null, 2) + '\n');
     if (job.status === 'running') {
       process.stdout.write(`\nStill running. Log tail:\n`);
@@ -1891,7 +1897,7 @@ async function cmdWait(opts) {
     return [...jobs].reverse().find((j) => j.mode !== 'ask') || jobs.at(-1) || null;
   };
   let job = findTarget();
-  if (!job) die(id ? `no job ${id} in this repository` : 'no agy-staff jobs recorded in this repository');
+  if (!job) die(id ? missingJobMessage(id) : 'no agy-staff jobs recorded in this repository');
 
   const POLL_MS = 200;
   const start = Date.now();
@@ -1899,7 +1905,13 @@ async function cmdWait(opts) {
   while (status === 'running' && Date.now() - start < budget) {
     await sleepMs(Math.min(POLL_MS, budget - (Date.now() - start)));
     job = findTarget();
-    if (!job) die(`job record disappeared from state.json`);
+    if (!job) {
+      die(
+        fs.existsSync(statePath())
+          ? 'job record disappeared from state.json'
+          : `job record disappeared (${stateDir()} has no state.json — .agy-staff/ may have been deleted)`
+      );
+    }
     status = liveJobStatus(job);
   }
 
@@ -1909,7 +1921,7 @@ async function cmdWait(opts) {
 function findJob(id) {
   const jobs = loadState().jobs || [];
   const job = id ? jobs.find((j) => j.id === id) : ([...jobs].reverse().find((j) => j.mode !== 'ask') || jobs.at(-1));
-  if (!job) die(id ? `no job ${id} in this repository` : 'no agy-staff jobs recorded in this repository');
+  if (!job) die(id ? missingJobMessage(id) : 'no agy-staff jobs recorded in this repository');
   return job;
 }
 
@@ -2057,7 +2069,7 @@ function cmdResult(opts) {
   let job;
   if (opts._[0]) {
     job = jobs.find((j) => j.id === opts._[0]);
-    if (!job) die(`no job ${opts._[0]} in this repository`);
+    if (!job) die(missingJobMessage(opts._[0]));
   } else {
     job = [...jobs].reverse().find((j) => j.status !== 'running' && j.mode !== 'ask')
       || [...jobs].reverse().find((j) => j.status !== 'running');
@@ -2084,7 +2096,7 @@ async function cmdCancel(opts) {
   let changed = false, status;
   const job = updateState((state) => {
     const job = state.jobs?.find((j) => j.id === id);
-    if (!job) die(`no job ${id} in this repository`);
+    if (!job) die(missingJobMessage(id));
     status = liveJobStatus(job);
     if (status === 'running') {
       if (!job.spec_file) die('this legacy job has no cancellation request channel; cannot safely signal an unverified stored PID');
@@ -2158,7 +2170,7 @@ function cmdContinue(opts) {
     if (hasLegacyConversation(state, opts.job)) {
       die(`no job ${opts.job} in this repository (${opts.job} is a legacy conversation ID without a job record, such as a pre-0.8.1 \`ask\` run, and cannot be resumed with \`continue --job\`; start a fresh run to create a job ID)`);
     }
-    die(`no job ${opts.job} in this repository`);
+    die(missingJobMessage(opts.job));
   }
   refuseRunningFollowUp(state, prior.conversation_id, prior.id);
   if (!prior.conversation_id) die('this job has no known conversation; use restart <job-id>');

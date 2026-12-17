@@ -7,7 +7,7 @@ description: Manage agy staffer background jobs - collect results, check status,
 
 # agy jobs
 
-Manage background staffer/research/review/implement jobs. State is per repository in `.agy-staff/` (git-excluded via `.git/info/exclude`). Always invoke the companion from the target repository so AGY attaches that repository as its workspace; `.agy-staff/` is companion state rather than a repository source modification, so do not relocate companion calls to `/tmp` or delete `.agy-staff/`. Only ask runs synchronously.
+Manage background staffer/research/review/implement jobs. State is per repository in `.agy-staff/` (git-excluded via `.git/info/exclude`). Always invoke the companion from the target repository so AGY attaches that repository as its workspace; `.agy-staff/` holds job IDs, results and `continue` mappings rather than repository source changes, so do not relocate companion calls to `/tmp` or delete `.agy-staff/` during workspace cleanup. Only ask runs synchronously.
 
 This file lives at `<plugin-root>/pi-skills/agy-jobs/SKILL.md`:
 

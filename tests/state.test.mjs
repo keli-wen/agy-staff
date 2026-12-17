@@ -38,3 +38,34 @@ test('background job survives an instant worker (registered before spawn)', asyn
   assert.equal(res.code, 0);
   assert.match(res.stdout, /fake answer|# Job/);
 });
+
+test('deleting .agy-staff/ surfaces a missing-state hint on job lookups without false alarms when state.json exists', async () => {
+  const sb = sandbox('deleted-state-dir');
+  const start = run(sb, ['research', '--prompt', 'quick task'], { FAKE_AGY_SLEEP_MS: '0' });
+  assert.equal(start.code, 0, start.stderr);
+  const id = jobIdOf(start.stdout);
+  assert.equal(await waitForJob(sb, id), 'done');
+
+  // When state.json exists, an unknown job id stays a plain "no job ... in this repository" error.
+  const missingWhileStateExists = run(sb, ['status', 'research-other']);
+  assert.equal(missingWhileStateExists.code, 1);
+  assert.match(missingWhileStateExists.stderr, /no job research-other in this repository/);
+  assert.doesNotMatch(missingWhileStateExists.stderr, /has no state\.json/);
+
+  // Simulate workspace cleanup deleting .agy-staff/ completely.
+  fs.rmSync(path.join(sb.repo, '.agy-staff'), { recursive: true, force: true });
+
+  for (const argv of [
+    ['status', id],
+    ['result', id],
+    ['wait', id],
+    ['observe', id],
+    ['cancel', id],
+    ['continue', '--job', id, '--prompt', 'follow up'],
+  ]) {
+    const r = run(sb, argv);
+    assert.equal(r.code, 1, `${argv[0]} must fail after .agy-staff/ is deleted`);
+    assert.match(r.stderr, new RegExp(`no job ${id} in this repository`), argv[0]);
+    assert.match(r.stderr, /has no state\.json.*\.agy-staff\/ was deleted/i, argv[0]);
+  }
+});

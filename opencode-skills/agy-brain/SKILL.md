@@ -13,7 +13,7 @@ Use the supplied task or the current request. In /agy-lead the host sets directi
 
 Give the brain the original goal, verbatim constraints, already-settled decisions, known facts with sources, uncertainty, and available resources. Do not draft a solution, shortlist approaches or conduct an exhaustive investigation before handing off. Keep instructions about invoking this skill out of the brief. Include any budget and deadline; leave time for acceptance. The brain can reuse evidence, request targeted facts or use native Hydrogen / Flash for read-only reconnaissance.
 
-Read `../agy-jobs/SKILL.md` for execution boundaries, waiting and recovery. Resolve `<skill-dir>` to the absolute directory containing **this installed SKILL.md**. It is a placeholder you replace before invoking the shell. From that directory, go up two levels to the plugin root and use its `companion/agy-companion.mjs`. Keep the command's working directory in the user's target workspace so the job belongs to that project. Substitute the actual brief file path as well:
+Read `../agy-jobs/SKILL.md` for execution boundaries, waiting and recovery. Resolve `<skill-dir>` to the absolute directory containing **this installed SKILL.md**. It is a placeholder you replace before invoking the shell. From that directory, go up two levels to the plugin root and use its `companion/agy-companion.mjs`. Keep the command's working directory in the user's target workspace so the job belongs to that project. Keep `.agy-staff/` intact during workspace cleanup; it holds the job records used by `wait`, `result` and `continue`. Substitute the actual brief file path as well:
 
 ```bash
 node "<skill-dir>/../../companion/agy-companion.mjs" staffer --brain --prompt-file "<brief-path>"

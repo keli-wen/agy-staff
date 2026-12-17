@@ -347,7 +347,7 @@ export function apply(ctx, options = {}) {
         const status = res.ok ? "running" : "error";
         let output = (res.stdout || res.stderr || "No output").trim();
         if (res.ok && job_id) {
-          output += `\n\nNext: call agy_job with {"action":"wait","job_id":"${job_id}"} to collect the result.`;
+          output += `\n\nNext: call agy_job with {"action":"wait","job_id":"${job_id}"} to collect the result (keep .agy-staff/ intact during workspace cleanup).`;
         }
         return { ok: res.ok, job_id, status, output };
       },
@@ -442,7 +442,7 @@ export function apply(ctx, options = {}) {
         const status = !res.ok ? "error" : role === "ask" ? "done" : "running";
         let output = (res.stdout || res.stderr || "No output").trim();
         if (res.ok && role !== "ask" && job_id) {
-          output += `\n\nNext: call agy_job with {"action":"wait","job_id":"${job_id}"} to collect the result.`;
+          output += `\n\nNext: call agy_job with {"action":"wait","job_id":"${job_id}"} to collect the result (keep .agy-staff/ intact during workspace cleanup).`;
         }
         return { ok: res.ok, role, job_id, status, output };
       },
@@ -451,7 +451,7 @@ export function apply(ctx, options = {}) {
     toolCtx.tools.register({
       name: "agy_job",
       description:
-        "Manage AGY Staff background jobs: `wait` (60s soft-timeout block until done or exit 2 still-running), `observe` (non-blocking progress snapshot when user asks), `result` (fetch finished report), `cancel` (stop running job), or `status` (list/inspect jobs).",
+        "Manage AGY Staff background jobs stored in .agy-staff/ (keep it intact during cleanup — wait/result/continue read it): `wait` (60s soft-timeout block until done or exit 2 still-running), `observe` (non-blocking progress snapshot when user asks), `result` (fetch finished report), `cancel` (stop running job), or `status` (list/inspect jobs).",
       parameters: {
         type: "object",
         additionalProperties: false,

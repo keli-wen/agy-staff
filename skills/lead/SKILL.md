@@ -19,7 +19,7 @@ Task orchestration with AGY. You are the lead in the current harness. With an ar
 
 ## Dispatch and follow through
 
-Read `../jobs/SKILL.md` for result collection, cancellation, continuation, and recovery. This skill lives at `<plugin-root>/skills/lead/SKILL.md`. Write the brief to a temporary file and call the shared companion:
+Read `../jobs/SKILL.md` for result collection, cancellation, continuation, and recovery. Keep `.agy-staff/` intact during workspace cleanup; it holds the job records used by `wait`, `result` and `continue`. This skill lives at `<plugin-root>/skills/lead/SKILL.md`. Write the brief to a temporary file and call the shared companion:
 
 ```bash
 node "<skill-dir>/../../companion/agy-companion.mjs" staffer --prompt-file "<brief-path>"

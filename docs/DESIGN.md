@@ -116,7 +116,7 @@ Every state other than running is final for that job. Continue and restart never
 - **Existing changes belong to the user.** Before an editing run, tell the worker which paths were already changed. The worker builds on those changes only when the task includes them, and asks before overwriting, cleaning, stashing or resetting them.
 - **Audit the workspace.** Compare version-control status before and after each run and report the difference: neutrally for general work, as a warning for read-only roles. When an editing role runs outside version control, warn that its edits cannot be reviewed or rolled back, then proceed.
 - **Attach the workspace explicitly.** Pass the repository to the worker CLI rather than relying on an inherited working directory, since some CLIs run elsewhere otherwise.
-- **Local state stays local.** Job state lives in a per-repository directory that the integration excludes from version control locally, without editing the shared ignore file.
+- **Local state stays local — and is not scratch.** Job state lives in a per-repository directory that the integration excludes from version control locally, without editing the shared ignore file. Because it holds the only local record of job IDs, results and conversation mappings, host-facing surfaces must mark it to be kept out of workspace cleanup.
 
 ## 8. Errors
 
