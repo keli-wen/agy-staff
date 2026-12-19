@@ -1,6 +1,6 @@
 {
   "name": "agy-staff-dsh",
-  "version": "0.9.4",
+  "version": "0.9.5",
   "private": true,
   "description": "DeepSeek Harness sub-agency & visual sidebar plugin for agy-staff (Gemini 4 Carbon / Neon Brain + Gemini 4 Hydrogen Workers)",
   "type": "module",
