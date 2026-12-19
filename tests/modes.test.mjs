@@ -277,6 +277,27 @@ describe('tiered git guards: implement', () => {
     assert.match(orchestratorNeon.stderr, /model=gemini-pro-orchestrator-neon/);
   });
 
+  test('--model helium and gemini-helium normalize all four tiers without changing defaults', () => {
+    const sb = sandbox('helium-model');
+    for (const [args, expected] of [
+      [['ask', '--model', 'helium', '--prompt', 'helium default'], 'gemini-helium-medium'],
+      [['ask', '--model', 'helium', '--effort', 'xhigh', '--prompt', 'helium xhigh'], 'gemini-helium-xhigh'],
+      [['ask', '--model', 'gemini-helium', '--effort', 'low', '--prompt', 'helium low'], 'gemini-helium-low'],
+      [['ask', '--model', 'gemini-helium-high', '--prompt', 'helium high'], 'gemini-helium-high'],
+    ]) {
+      const r = run(sb, args);
+      assert.equal(r.code, 0, r.stderr);
+      assert.match(r.stderr, new RegExp(`model=${expected}`));
+      assert.doesNotMatch(r.stderr, /has no "xhigh" effort/);
+      const argv = agyCalls(sb).at(-1);
+      assert.equal(argv[argv.indexOf('--model') + 1], expected);
+    }
+
+    const askDefault = run(sb, ['ask', '--prompt', 'default stays Hydrogen']);
+    assert.equal(askDefault.code, 0, askDefault.stderr);
+    assert.match(askDefault.stderr, /model=gemini-4-hydrogen-low/);
+  });
+
   test('implement on a dirty tree injects workspace context instead of refusing', async () => {
     const sb = sandbox('dirty');
     fs.writeFileSync(path.join(sb.repo, 'dirty.txt'), 'uncommitted\n');

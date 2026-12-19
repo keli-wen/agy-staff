@@ -8,6 +8,7 @@ const carbon = 'gemini-4-carbon-medium';
 const neon = 'gemini-4-neon-medium';
 const argon = 'gemini-4-argon-medium';
 const hydrogen = 'gemini-4-hydrogen-medium';
+const helium = 'gemini-helium-medium';
 
 // Exercise the public job lifecycle and inspect what the worker actually sent to AGY.
 function complete(sb, args, extraEnv = {}) {
@@ -129,8 +130,8 @@ test('automatic 3-step fallback steps Carbon -> Neon -> Hydrogen when both Carbo
   assert.match(log, /brain model fallback: gemini-4-neon-medium -> gemini-4-hydrogen-medium/);
 });
 
-test('explicit --model carbon, --model neon, --model argon, or --model hydrogen on staffer --brain never falls back on error', () => {
-  for (const [alias, fullId] of [['carbon', carbon], ['neon', neon], ['argon', argon], ['hydrogen', hydrogen]]) {
+test('explicit --model carbon, neon, argon, hydrogen, or helium on staffer --brain never falls back on error', () => {
+  for (const [alias, fullId] of [['carbon', carbon], ['neon', neon], ['argon', argon], ['hydrogen', hydrogen], ['helium', helium]]) {
     const sb = sandbox(`brain-explicit-no-fallback-${alias}`);
     const env = { FAKE_AGY_FAIL_MODELS: `${fullId}:quota` };
     const started = run(sb, ['staffer', '--brain', '--model', alias, '--prompt', 'Explicit model'], env);
@@ -339,4 +340,27 @@ test('brain accepts explicit --model neon (with and without --effort xhigh) with
 
   const neonXhigh = complete(sb, ['staffer', '--brain', '--model', 'neon', '--effort', 'xhigh', '--prompt', 'Deep Neon']);
   checkFreshBrain(neonXhigh, 'gemini-4-neon-xhigh', 'Deep Neon');
+});
+
+test('brain accepts explicit --model helium with its default medium tier and --effort xhigh', () => {
+  const sb = sandbox('brain-explicit-helium');
+
+  const heliumMed = complete(sb, ['staffer', '--brain', '--model', 'helium', '--prompt', 'Design with Helium']);
+  checkFreshBrain(heliumMed, 'gemini-helium-medium', 'Design with Helium');
+
+  const heliumXhigh = complete(sb, ['staffer', '--brain', '--model', 'helium', '--effort', 'xhigh', '--prompt', 'Deep Helium']);
+  checkFreshBrain(heliumXhigh, 'gemini-helium-xhigh', 'Deep Helium');
+});
+
+test('brain treats a bare Helium entitlement message as an eligible fallback error', () => {
+  const sb = sandbox('brain-helium-entitlement');
+  const first = complete(sb, ['staffer', '--brain', '--prompt', 'Frame the design'], {
+    FAKE_AGY_FAIL_MODELS: `${carbon}:helium_entitlement`,
+  });
+
+  const calls = agyCalls(sb);
+  assert.equal(calls.length, 2, 'Helium entitlement should fall back from Carbon to Neon');
+  assert.equal(calls[0][calls[0].indexOf('--model') + 1], carbon);
+  assert.equal(calls[1][calls[1].indexOf('--model') + 1], neon);
+  assert.equal(readState(sb).jobs.find((j) => j.id === first.id).fallback_from, carbon);
 });

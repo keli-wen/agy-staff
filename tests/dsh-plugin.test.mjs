@@ -280,6 +280,7 @@ test("Items 1, 4, 6, 7: dsh/index.mjs skills hydration, lifecycle tools, and /ag
   // Explicit model & effort forwarding on agy_brain (fresh and continue)
   assert.ok(brainTool.parameters?.properties?.model, "agy_brain must expose model parameter");
   assert.ok(brainTool.parameters?.properties?.effort, "agy_brain must expose effort parameter");
+  assert.match(brainTool.parameters.properties.model.description, /"helium"/);
   executedRunnerCalls.length = 0;
   await brainTool.execute(
     { prompt: "Explicit Argon brain", model: "argon", effort: "high" },
@@ -308,6 +309,22 @@ test("Items 1, 4, 6, 7: dsh/index.mjs skills hydration, lifecycle tools, and /ag
     "Explicit Neon brain",
     "--model",
     "neon",
+    "--effort",
+    "xhigh",
+  ]);
+
+  executedRunnerCalls.length = 0;
+  await brainTool.execute(
+    { prompt: "Explicit Helium brain", model: "helium", effort: "xhigh" },
+    { agent: fakeAgentWithCwd }
+  );
+  assert.deepEqual(executedRunnerCalls[0].args, [
+    "staffer",
+    "--brain",
+    "--prompt",
+    "Explicit Helium brain",
+    "--model",
+    "helium",
     "--effort",
     "xhigh",
   ]);
@@ -375,6 +392,7 @@ test("Items 1, 4, 6, 7: dsh/index.mjs skills hydration, lifecycle tools, and /ag
   // Explicit model & effort forwarding on agy_worker (including xhigh)
   assert.ok(workerTool.parameters?.properties?.model, "agy_worker must expose model parameter");
   assert.ok(workerTool.parameters?.properties?.effort, "agy_worker must expose effort parameter");
+  assert.match(workerTool.parameters.properties.model.description, /"helium"/);
   assert.deepEqual(workerTool.parameters.properties.effort.enum, ["low", "medium", "high", "xhigh"]);
   executedRunnerCalls.length = 0;
   await workerTool.execute(
@@ -403,6 +421,21 @@ test("Items 1, 4, 6, 7: dsh/index.mjs skills hydration, lifecycle tools, and /ag
     "hydrogen",
     "--effort",
     "xhigh",
+  ]);
+
+  executedRunnerCalls.length = 0;
+  await workerTool.execute(
+    { role: "research", prompt: "Helium research", model: "helium", effort: "high" },
+    { agent: fakeAgentWithCwd }
+  );
+  assert.deepEqual(executedRunnerCalls[0].args, [
+    "research",
+    "--prompt",
+    "Helium research",
+    "--model",
+    "helium",
+    "--effort",
+    "high",
   ]);
 
   // Worker role: "ask" returns status: "done"
@@ -1123,6 +1156,15 @@ test("Items 2, 3, 5: client UI loadTurnData running->done transition, recent_act
         task: "XHigh Hydrogen worker",
         started_at: "2026-11-07T10:04:00.000Z",
       },
+      {
+        id: "staffer-brain-helium-7",
+        mode: "staffer",
+        brain: true,
+        model: "gemini-helium-medium",
+        status: "done",
+        task: "Helium proposal",
+        started_at: "2026-11-07T10:02:40.000Z",
+      },
     ];
     await refreshBtn.props.onClick();
     tree = renderFrame(innerComp, innerProps);
@@ -1134,6 +1176,7 @@ test("Items 2, 3, 5: client UI loadTurnData running->done transition, recent_act
       "brain · Carbon",
       "brain · Argon",
       "brain · Hydrogen",
+      "brain · Helium",
       "brain · Flash",
       "researcher · Carbon",
       "researcher · Neon",
