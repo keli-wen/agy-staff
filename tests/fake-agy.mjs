@@ -69,6 +69,10 @@ if (argv[0] === 'models' || argv.includes('models')) {
       'gemini-4-hydrogen-high\tGemini 4 Hydrogen (High)',
       'gemini-4-hydrogen-medium\tGemini 4 Hydrogen (Medium)',
       'gemini-4-hydrogen-low\tGemini 4 Hydrogen (Low)',
+      'gemini-helium-xhigh\tGemini Helium (XHigh)',
+      'gemini-helium-high\tGemini Helium (High)',
+      'gemini-helium-medium\tGemini Helium (Medium)',
+      'gemini-helium-low\tGemini Helium (Low)',
       'gemini-pro-orchestrator-neon\tOrchestrator (Neon)',
       'gemini-pro-orchestrator\tOrchestrator (Carbon)',
       'gemini-pro-orchestrator-argon\tOrchestrator (Argon)',
@@ -181,6 +185,9 @@ if (modelFailure) {
   } else if (kind === 'ultra_only_403') {
     process.stderr.write('AGY_ERROR: {"status":"PERMISSION_DENIED","error_code":403,"code_kind":"http","retryable":false,"error_id":"req-a403b-14290"}\n');
     errorMsg = 'Gemini 4 Carbon is only available to Google AI Ultra subscribers.';
+    finishedReason = 'error';
+  } else if (kind === 'helium_entitlement') {
+    errorMsg = 'Helium is only available to Google AI Ultra subscribers.';
     finishedReason = 'error';
   } else if (kind === 'ultra_precondition') {
     process.stderr.write('AGY_ERROR: {"status":"FAILED_PRECONDITION","error_code":400,"code_kind":"http","retryable":false,"error_id":"req-precond-99"}\n');

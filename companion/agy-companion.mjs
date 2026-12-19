@@ -33,7 +33,7 @@
  * Uniform flags:
  *   --job <id>            (continue) continue a specific job with its original persona/configuration
  *   --brain               (staffer) use the brain template and default to Carbon Medium (falling back to Neon -> Hydrogen)
- *   --model <id>          explicit agy model id or alias (neon, carbon, argon, hydrogen, flash, pro; overrides --effort)
+ *   --model <id>          explicit agy model id or alias (neon, carbon, argon, hydrogen, helium, flash, pro; overrides --effort)
  *   --effort <l|m|h|xh>   Hydrogen shorthand (low|medium|high|xhigh); brain jobs require an explicit --model with --effort
  *   --restricted          hardening opt-in: keep agy's permission enforcement
  *                         on (wants setup's evidence-gathering allowlist)
@@ -225,6 +225,7 @@ const KNOWN_MODELS = new Set([
   'gemini-4-carbon-high', 'gemini-4-carbon-medium', 'gemini-4-carbon-low',
   'gemini-4-argon-high', 'gemini-4-argon-medium', 'gemini-4-argon-low',
   'gemini-4-hydrogen-xhigh', 'gemini-4-hydrogen-high', 'gemini-4-hydrogen-medium', 'gemini-4-hydrogen-low',
+  'gemini-helium-xhigh', 'gemini-helium-high', 'gemini-helium-medium', 'gemini-helium-low',
   'gemini-3.8-flash-high', 'gemini-3.8-flash-medium', 'gemini-3.8-flash-low',
   'gemini-3.7-flash-high', 'gemini-3.7-flash-medium', 'gemini-3.7-flash-low',
   'gemini-3.6-flash-high', 'gemini-3.6-flash-medium', 'gemini-3.6-flash-low',
@@ -240,6 +241,7 @@ const MODEL_FAMILIES = {
   'gemini-4-carbon': ['low', 'medium', 'high'],
   'gemini-4-argon': ['low', 'medium', 'high'],
   'gemini-4-hydrogen': ['low', 'medium', 'high', 'xhigh'],
+  'gemini-helium': ['low', 'medium', 'high', 'xhigh'],
   'gemini-3.8-flash': ['low', 'medium', 'high'],
   'gemini-3.7-flash': ['low', 'medium', 'high'],
   'gemini-3.6-flash': ['low', 'medium', 'high'],
@@ -253,6 +255,7 @@ const MODEL_ALIASES = {
   carbon: 'gemini-4-carbon',
   argon: 'gemini-4-argon',
   hydrogen: 'gemini-4-hydrogen',
+  helium: 'gemini-helium',
   flash: 'gemini-3.8-flash',
   pro: 'gemini-3.1-pro',
 };
@@ -282,8 +285,8 @@ function normalizeModel(raw, effort) {
   if (/-(low|medium|high|xhigh|thinking)$/.test(name)) return name;
   die(
     `unknown model id "${raw}". agy needs effort-suffixed ids, e.g. ` +
-      `gemini-4-neon-low|medium|high|xhigh, gemini-4-carbon-low|medium|high, gemini-4-argon-low|medium|high, gemini-4-hydrogen-low|medium|high|xhigh, gemini-3.8-flash-low|medium|high, gemini-3.1-pro-low|high. ` +
-      `Aliases accepted here: "neon" (gemini-4-neon), "carbon" (gemini-4-carbon), "argon" (gemini-4-argon), "hydrogen" (gemini-4-hydrogen), "flash" (gemini-3.8-flash), "pro" (gemini-3.1-pro), ` +
+      `gemini-4-neon-low|medium|high|xhigh, gemini-4-carbon-low|medium|high, gemini-4-argon-low|medium|high, gemini-4-hydrogen-low|medium|high|xhigh, gemini-helium-low|medium|high|xhigh, gemini-3.8-flash-low|medium|high, gemini-3.1-pro-low|high. ` +
+      `Aliases accepted here: "neon" (gemini-4-neon), "carbon" (gemini-4-carbon), "argon" (gemini-4-argon), "hydrogen" (gemini-4-hydrogen), "helium" (gemini-helium), "flash" (gemini-3.8-flash), "pro" (gemini-3.1-pro), ` +
       `optionally combined with --effort. Run \`agy models\` for the full list.`
   );
 }
@@ -1370,7 +1373,7 @@ function extractBrainDiag(error, result) {
   return { rawDiag, errMsg, statuses };
 }
 
-const MODEL_TOKEN_RE = '(?:\\bmodel\\b|(?:gemini|claude|gpt)-[\\w.-]+|\\b(?:neon|carbon|argon|hydrogen|opus|sonnet|flash)\\b)';
+const MODEL_TOKEN_RE = '(?:\\bmodel\\b|(?:gemini|claude|gpt)-[\\w.-]+|\\b(?:neon|carbon|argon|hydrogen|helium|opus|sonnet|flash)\\b)';
 const ENTITLEMENT_PHRASE_RE = '(?:not (?:available|supported|enabled|allowed|found|recognized|entitled|included)|only available (?:to|on|for|with|in)|(?:no|not have|without) access|access denied|does not include|requires[^\\n]{0,50}\\b(?:ultra|pro|subscription|plan|upgrade|tier|allowlist)\\b|\\b(?:ultra|subscription|plan|upgrade|tier|allowlist)\\b[^\\n]{0,50}\\b(?:only|required|needed|subscribers?|members?|users?|accounts?|plans?|tiers?)\\b|\\b(?:allowlist|tier|entitlement)\\b|upgrade[^\\n]{0,25}\\b(?:plan|subscription|to ultra)\\b)';
 const MODEL_ENTITLEMENT_RE = new RegExp(
   `${MODEL_TOKEN_RE}[^\\n]{0,80}${ENTITLEMENT_PHRASE_RE}|${ENTITLEMENT_PHRASE_RE}[^\\n]{0,80}${MODEL_TOKEN_RE}`,

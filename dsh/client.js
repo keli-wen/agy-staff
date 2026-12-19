@@ -2713,6 +2713,7 @@ body[data-ds-dark-theme] .agy-section-glyph {
       if (lower.includes("carbon")) return "Carbon";
       if (lower.includes("argon")) return "Argon";
       if (lower.includes("hydrogen")) return "Hydrogen";
+      if (lower.includes("helium")) return "Helium";
       if (lower.includes("flash")) return "Flash";
       if (lower.includes("pro")) return "Pro";
       if (lower.includes("opus")) return "Opus";
