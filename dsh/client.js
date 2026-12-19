@@ -2585,6 +2585,58 @@ body[data-ds-dark-theme] .agy-section-glyph {
       });
     }
 
+    function PixelIconHelium({ size = 16 }) {
+      return jsxs("svg", {
+        width: size,
+        height: size,
+        viewBox: "0 0 24 24",
+        shapeRendering: "crispEdges",
+        children: [
+          jsxs("g", {
+            fill: "#F59E0B",
+            children: [
+              jsx("rect", { x: "9", y: "1", width: "6", height: "2" }),
+              jsx("rect", { x: "7", y: "3", width: "2", height: "2" }),
+              jsx("rect", { x: "15", y: "3", width: "2", height: "2" }),
+              jsx("rect", { x: "5", y: "5", width: "2", height: "2" }),
+              jsx("rect", { x: "3", y: "7", width: "2", height: "2" }),
+              jsx("rect", { x: "19", y: "7", width: "2", height: "2" }),
+              jsx("rect", { x: "1", y: "9", width: "2", height: "6" }),
+              jsx("rect", { x: "21", y: "9", width: "2", height: "6" }),
+              jsx("rect", { x: "3", y: "15", width: "2", height: "2" }),
+              jsx("rect", { x: "19", y: "15", width: "2", height: "2" }),
+              jsx("rect", { x: "17", y: "17", width: "2", height: "2" }),
+              jsx("rect", { x: "7", y: "19", width: "2", height: "2" }),
+              jsx("rect", { x: "15", y: "19", width: "2", height: "2" }),
+              jsx("rect", { x: "9", y: "21", width: "6", height: "2" }),
+            ],
+          }),
+          jsxs("g", {
+            fill: "#B45309",
+            children: [
+              jsx("rect", { x: "11", y: "9", width: "2", height: "6" }),
+              jsx("rect", { x: "9", y: "11", width: "6", height: "2" }),
+            ],
+          }),
+          jsx("rect", { x: "11", y: "11", width: "2", height: "2", fill: "#FEF3C7" }),
+          jsxs("g", {
+            fill: "#EA580C",
+            children: [
+              jsx("rect", { x: "17", y: "3", width: "4", height: "4" }),
+              jsx("rect", { x: "3", y: "17", width: "4", height: "4" }),
+            ],
+          }),
+          jsxs("g", {
+            fill: "#FDBA74",
+            children: [
+              jsx("rect", { x: "17", y: "3", width: "2", height: "2" }),
+              jsx("rect", { x: "3", y: "17", width: "2", height: "2" }),
+            ],
+          }),
+        ],
+      });
+    }
+
     function PixelIconLead({ size = 16 }) {
       return jsxs("svg", {
         width: size,
@@ -2730,6 +2782,7 @@ body[data-ds-dark-theme] .agy-section-glyph {
         if (modelLower.includes("carbon")) return jsx(PixelIconCarbon, { size: 16 });
         if (modelLower.includes("argon")) return jsx(PixelIconArgon, { size: 16 });
         if (modelLower.includes("hydrogen")) return jsx(PixelIconHydrogen, { size: 16 });
+        if (modelLower.includes("helium")) return jsx(PixelIconHelium, { size: 16 });
         return jsx(PixelIconBrain, { size: 16 });
       }
       const m = sub.mode;

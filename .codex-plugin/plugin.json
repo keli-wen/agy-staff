@@ -1,6 +1,6 @@
 {
   "name": "agy",
-  "version": "0.9.4",
+  "version": "0.9.5",
   "description": "Pair your coding agents with Google's Antigravity CLI (agy) - Gemini 4 Carbon / Neon second brain (brain), host-led orchestration (lead), and five fast Gemini 4 Hydrogen personas: staffer, researcher, reviewer, implementer, ask.",
   "author": {
     "name": "Keli Wen",
@@ -15,6 +15,7 @@
     "carbon",
     "argon",
     "hydrogen",
+    "helium",
     "delegation",
     "review",
     "research"

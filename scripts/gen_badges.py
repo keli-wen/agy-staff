@@ -133,6 +133,7 @@ VIOLET = "#6A3AB2"   # Deep royal purple from design.svg (/agy:brain)
 CARBON_TEAL = "#00838F"  # Gemini 4 Carbon diamond teal
 NEON_ORANGE = "#E64A19"  # Gemini 4 Neon discharge glow orange-red
 HYDROGEN_BLUE = "#1A73E8"  # Gemini 4 Hydrogen orbital blue
+HELIUM_AMBER = "#D97706"   # Gemini Helium solar amber (Helios)
 YELLOW = "#FBBC04"   # Google yellow
 ARCH_APEX = "#DB863D"  # sampled from the official Antigravity mark (apex)
 ARCH_LEGS = "#3289FC"  # sampled from the official Antigravity mark (legs)
@@ -272,6 +273,51 @@ HYDROGEN_CORE = (
     ".........",
 )
 
+HELIUM_RING = (
+    "...XXX...",
+    "..X...X..",
+    ".X.......",
+    "X.......X",
+    "X.......X",
+    "X.......X",
+    ".......X.",
+    "..X...X..",
+    "...XXX...",
+)
+HELIUM_ELEC = (
+    "......XX.",
+    "......XX.",
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    ".XX......",
+    ".XX......",
+)
+HELIUM_CORE = (
+    ".........",
+    ".........",
+    ".........",
+    "....X....",
+    "...XXX...",
+    "....X....",
+    ".........",
+    ".........",
+    ".........",
+)
+HELIUM_CENTER = (
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    "....X....",
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+)
+
 
 def _sprite_svg(pattern, x, y, u, fill, rows=None):
     sub = [(r if rows is None or i in rows else "." * len(r))
@@ -359,6 +405,12 @@ SPECS = [
       (HYDROGEN_CORE, BLUE, 2, None),
       (HYDROGEN_ELEC, YELLOW, 2, None)],
      "model: Gemini 4 Hydrogen", True),
+    ("model-gemini-helium", "MODEL", "GEMINI HELIUM", HELIUM_AMBER, PAPER,
+     [(HELIUM_RING, "#F59E0B", 2, None),
+      (HELIUM_CORE, "#D97706", 2, None),
+      (HELIUM_CENTER, "#FFFBEB", 2, None),
+      (HELIUM_ELEC, "#FDE047", 2, None)],
+     "model: Gemini Helium", True),
     ("claude-code-plugin", "CLAUDE CODE", "PLUGIN", CLAUDE, PAPER, [],
      "Claude Code: plugin", True),
     ("codex-plugin", "CODEX", "PLUGIN", CODEX, PAPER, [],

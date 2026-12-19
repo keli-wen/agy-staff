@@ -81,6 +81,7 @@ test("Item 4: root package.json, dsh/package.json, dead asset removal, and bundl
   assert.ok(clientJs.includes("PixelIconNeon"), "client.js must define PixelIconNeon");
   assert.ok(clientJs.includes("PixelIconArgon"), "client.js must retain PixelIconArgon for historical jobs");
   assert.ok(clientJs.includes("PixelIconHydrogen"), "client.js must define PixelIconHydrogen");
+  assert.ok(clientJs.includes("PixelIconHelium"), "client.js must define PixelIconHelium");
   assert.ok(clientJs.includes("Carbon / Neon + Hydrogen"), "client.js must show Carbon / Neon + Hydrogen");
   assert.ok(!clientJs.includes("roleBrain:"), "client.js must remove dead roleBrain I18N keys");
   assert.ok(clientJs.includes("中 / EN"), "client.js must provide language toggle");
@@ -88,9 +89,11 @@ test("Item 4: root package.json, dsh/package.json, dead asset removal, and bundl
   assert.ok(existsSync(join(repoRoot, "assets", "icons", "neon.svg")), "assets/icons/neon.svg must exist");
   assert.ok(existsSync(join(repoRoot, "assets", "icons", "argon.svg")), "assets/icons/argon.svg must exist");
   assert.ok(existsSync(join(repoRoot, "assets", "icons", "hydrogen.svg")), "assets/icons/hydrogen.svg must exist");
+  assert.ok(existsSync(join(repoRoot, "assets", "icons", "helium.svg")), "assets/icons/helium.svg must exist");
   assert.ok(existsSync(join(repoRoot, "assets", "badges", "model-gemini-4-carbon.svg")), "model-gemini-4-carbon.svg must exist");
   assert.ok(existsSync(join(repoRoot, "assets", "badges", "model-gemini-4-neon.svg")), "model-gemini-4-neon.svg must exist");
   assert.ok(existsSync(join(repoRoot, "assets", "badges", "model-gemini-4-hydrogen.svg")), "model-gemini-4-hydrogen.svg must exist");
+  assert.ok(existsSync(join(repoRoot, "assets", "badges", "model-gemini-helium.svg")), "model-gemini-helium.svg must exist");
   assert.ok(clientJs.includes("flex-shrink: 0"), "client.js must prevent capability card shrinkage");
   assert.ok(clientJs.includes("DisclosureChevron"), "client.js must use dedicated SVG chevron");
   assert.ok(clientJs.includes("IconQueryBubble") && clientJs.includes("IconReplySheet"));
@@ -1203,6 +1206,10 @@ test("Items 2, 3, 5: client UI loadTurnData running->done transition, recent_act
     assert.ok(
       findOne(tree, (n) => typeof n.type === "function" && n.type.name === "PixelIconHydrogen"),
       "PixelIconHydrogen must render for Hydrogen brain card"
+    );
+    assert.ok(
+      findOne(tree, (n) => typeof n.type === "function" && n.type.name === "PixelIconHelium"),
+      "PixelIconHelium must render for Helium brain card"
     );
 
     // Phase 7: Verify /agy-brain [Carbon] & [Neon] quick-chips, no nested <button>, and multi-turn model tags
