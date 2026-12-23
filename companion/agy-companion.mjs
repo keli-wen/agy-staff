@@ -355,7 +355,8 @@ function die(msg, code = 1) {
 
 function sh(cmd, args, opts = {}) {
   const r = spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, windowsHide: true, ...opts });
-  return { code: r.status ?? -1, out: (r.stdout || '').trim(), err: (r.stderr || '').trim() };
+  // Only the end: the first line of `git status --porcelain` can start with a space (" M f").
+  return { code: r.status ?? -1, out: (r.stdout || '').trimEnd(), err: (r.stderr || '').trim() };
 }
 
 const repoRootCache = new Map();
