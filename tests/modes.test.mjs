@@ -16,6 +16,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import {
   sandbox,
   run,
@@ -513,6 +514,30 @@ describe('working-tree delta report (review / research)', () => {
     const delta = res.stdout.slice(res.stdout.indexOf('agy modified the working tree'));
     assert.match(delta, /\?\? sneaky\.txt/);
     assert.doesNotMatch(delta, /pre-existing\.txt/);
+  });
+
+  test('a tracked file that was already modified is not in the delta', async () => {
+    const sb = sandbox('delta-review-modified');
+    for (const name of ['a.txt', 'b.txt']) fs.writeFileSync(path.join(sb.repo, name), 'committed\n');
+    const git = (...args) =>
+      spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: sb.repo, encoding: 'utf8' });
+    git('add', '.');
+    const commit = git('commit', '-q', '--no-gpg-sign', '-m', 'files');
+    assert.equal(commit.status, 0, commit.stderr);
+    fs.writeFileSync(path.join(sb.repo, 'b.txt'), 'edited by the user\n');
+
+    // a.txt sorts before b.txt, so b.txt is the first status line only before the run
+    const r = run(sb, ['review', '--prompt', 'Review the working tree'], {
+      FAKE_AGY_TOUCH_FILE: path.join(sb.repo, 'a.txt'),
+    });
+    assert.equal(r.code, 0, r.stderr);
+    const id = jobIdOf(r.stdout);
+    assert.equal(await waitForJob(sb, id), 'done');
+
+    const res = run(sb, ['result', id]);
+    const delta = res.stdout.slice(res.stdout.indexOf('agy modified the working tree'));
+    assert.match(delta, /^   M a\.txt$/m);
+    assert.doesNotMatch(delta, /b\.txt/);
   });
 
   test('research reports the delta too', async () => {
